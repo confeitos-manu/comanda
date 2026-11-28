@@ -425,6 +425,13 @@ async function carregarInspiracoesDaNuvem(){
 }
 
 /* --- Contador de número de pedido (sequencial, nunca regride) --- */
+async function espiarProximoNumeroDaNuvem(){      // só olha, não gasta o número
+  var linhas = await supabaseFetch('/rest/v1/config?chave=eq.ultimo_num');
+  var atual = linhas && linhas.length ? parseInt(linhas[0].valor) || 0 : 0;
+  var pedidos = await supabaseFetch('/rest/v1/pedidos?select=num&order=id.desc&limit=1');
+  var maior = pedidos && pedidos.length ? parseInt(pedidos[0].num) || 0 : 0;
+  return String(Math.max(atual, maior) + 1).padStart(3, '0');
+}
 async function obterProximoNumeroDaNuvem(){
   var linhas = await supabaseFetch('/rest/v1/config?chave=eq.ultimo_num');
   var atual = linhas && linhas.length ? parseInt(linhas[0].valor) || 0 : 0;
@@ -473,7 +480,7 @@ async function obterProximoNumeroDaNuvem(){
       <div style="position:relative">
         <label class="fl">WhatsApp do cliente</label>
         <div style="display:flex;gap:6px;align-items:center">
-          <input id="ctel" type="tel" inputmode="numeric" autocomplete="off" placeholder="(49) 9 9999-9999" style="flex:1" oninput="atualizarLinkWhatsApp();sugerirClientes('tel')" onfocus="sugerirClientes('tel')" onblur="esconderSugestoesClientes()"/>
+          <input id="ctel" type="tel" inputmode="numeric" autocomplete="off" placeholder="(49) 9 9999-9999" style="flex:1" oninput="atualizarLinkWhatsApp();sugerirClientes('tel')" onfocus="sugerirClientes('tel')" onblur="esconderSugestoesClientes();salvarPedidoAutomaticamente()"/>
           <a id="wpp-link-btn" href="#" target="_blank"
             style="display:none;padding:8px 12px;background:#25d366;color:#fff;border-radius:8px;
             font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap">
@@ -484,7 +491,7 @@ async function obterProximoNumeroDaNuvem(){
       </div>
       <div style="position:relative">
         <label class="fl">Nome do cliente</label>
-        <input id="cnome" type="text" autocomplete="off" placeholder="Ex: Vitor"/>
+        <input id="cnome" type="text" autocomplete="off" placeholder="Ex: Vitor" onblur="salvarPedidoAutomaticamente()"/>
       </div>
     </div>
     <div id="cliente-status" class="rf" style="display:none;font-size:12.5px"></div>
@@ -790,6 +797,7 @@ function atualizarFaixaPedido(){
   if(dt){ var p = dt.split('-'); dados.push(p[2] + '/' + p[1] + (diaDaSemanaDeData(dt) ? ' (' + diaDaSemanaDeData(dt) + ')' : '')); }
   var hi = valorCampo('hor-ini'), hf = valorCampo('hor-fim');
   if(hi) dados.push('⏰ ' + hi + (hf ? ' até ' + hf : ''));
+  if(!pedidoPodeSalvar()) dados.push('📝 rascunho — salva ao preencher o nome ou o WhatsApp');
   var det = document.getElementById('fp-det'); if(det) det.textContent = dados.join('  ·  ');
   var tot = document.getElementById('fp-total'); if(tot){ try{ tot.textContent = formatarMoeda(calcularFaltaPagar().total); }catch(e){} }
 }
@@ -1236,7 +1244,36 @@ function montarPedidoParaHistorico(){
   };
 }
 
+/* O pedido só nasce (e só gasta número) depois que o nome OU o WhatsApp do cliente estiver preenchido */
+function telefoneConfirmado(){
+  var d = valorCampo('ctel').replace(/\D/g, '');
+  if(d.length > 11 && d.indexOf('55') === 0) d = d.slice(2);
+  return d.length >= 10;
+}
+function pedidoPodeSalvar(){ return telefoneConfirmado() || valorCampo('cnome').trim().length >= 2; }
+var reservandoNumero = false, numeroReservado = '';
+async function reservarNumeroPedido(){
+  var numero;
+  try{ numero = await obterProximoNumeroDaNuvem(); }catch(e){ numero = proximoNumeroLocal(); }
+  var local = parseInt(proximoNumeroLocal());                       // nunca repete um número que já existe aqui
+  if(parseInt(numero) < local) numero = String(local).padStart(3, '0');
+  definirNumeroPedido(numero);
+  numeroReservado = numero;
+}
 function salvarPedidoAutomaticamente(){
+  var msgAviso = document.getElementById('auto-saved-msg');
+  if(!pedidoPodeSalvar()){
+    if(msgAviso) msgAviso.textContent = '📝 Rascunho: preencha o nome ou o WhatsApp para salvar';
+    return;
+  }
+  var numeroAtual = valorCampo('nped');
+  if(numeroAtual !== numeroReservado && !historico.some(function(p){ return p.num === numeroAtual; })){     // pedido novo: reserva o número agora
+    if(reservandoNumero) return;
+    reservandoNumero = true;
+    reservarNumeroPedido().then(function(){ reservandoNumero = false; salvarPedidoAutomaticamente(); })
+      .catch(function(){ reservandoNumero = false; });
+    return;
+  }
   var numero = valorCampo('nped');
   registrarNumeroUsado(numero);
   var pedido = montarPedidoParaHistorico();
@@ -2175,7 +2212,7 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
     renderizarFinalizados();
     atualizarContadorConferir();
 
-    var numero = await obterProximoNumeroDaNuvem();
+    var numero = await espiarProximoNumeroDaNuvem();
     definirNumeroPedido(numero);
 
     var catalogoNuvem = await carregarCatalogoDaNuvem();
