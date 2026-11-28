@@ -38,10 +38,9 @@ body{
   font-size:14px;color:var(--ink);background:var(--bg);
   -webkit-font-smoothing:antialiased;
 }
-.app{max-width:900px;margin:0 auto;padding:14px;transition:max-width .15s}
+.app{max-width:1320px;margin:0 auto;padding:14px}   /* mesma largura em todas as abas */
 .app.larga{max-width:1320px}
 @media(min-width:1000px){
-  .app.passos{max-width:1180px}
   .app.passos #ped-pnl.on,.app.passos #it-pnl.on,.app.passos #ent-pnl.on,.app.passos #pgto-pnl.on{
     display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
   .app.passos .pnl.on > .acts{grid-column:1 / -1}
@@ -50,14 +49,32 @@ body{
   .app.passos #ent-pnl > .fc:first-child{grid-column:1;grid-row:1}
   .app.passos #ent-pnl #card-ent-dados{grid-column:2;grid-row:1 / span 2}
   .app.passos #ent-pnl #card-ent-pgto{grid-column:1;grid-row:2}
-  .app.passos #ent-pnl #retirada-aviso{grid-column:1 / -1}
+  .app.passos #ent-pnl #retirada-aviso{grid-column:2;grid-row:1}
   .app.passos .fc{padding:10px 14px;margin-bottom:8px}
-  /* 5. Comanda: WhatsApp + botões à esquerda (fixos ao rolar), folha à direita */
-  .app.passos #prev-pnl.on{display:grid;grid-template-columns:340px minmax(0,1fr);column-gap:14px;align-items:start}
-  .app.passos #prev-pnl .prev-lado{position:sticky;top:10px}
-  .app.passos #prev-pnl .wpp-header{flex-wrap:wrap;gap:10px}
-  .app.passos #prev-pnl .wpp-header .btn{width:100%}
-  .app.passos #prev-pnl .acts{display:flex;flex-wrap:wrap;gap:6px}
+  /* 5. Comanda: barra compacta em cima (botões + copiar resumo) e a folha na largura toda.
+        Loja + controle à esquerda, via do entregador ao lado: tudo visível sem rolar a toa. */
+  .app.passos #prev-pnl.on{display:block}
+  .app.passos #prev-pnl .prev-lado{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .app.passos #prev-pnl .wpp-header{margin:0;padding:7px 12px;flex:0 1 auto;gap:12px;flex-wrap:nowrap}
+  .app.passos #prev-pnl .wpp-header-sub{display:none}
+  .app.passos #prev-pnl .wpp-header-title{font-size:13.5px}
+  .app.passos #prev-pnl .btn-wpp-lg{font-size:13px;padding:8px 16px}
+  .app.passos #prev-pnl .acts{display:flex;flex-wrap:wrap;gap:6px;margin:0!important}
+  .app.passos #prev-pnl #wpp-resumo-box{display:none!important}
+  .app.passos #prev-pnl #auto-saved-msg{display:none}
+  .app.passos #sheet{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);column-gap:12px;row-gap:8px;align-items:start}
+  .app.passos #sheet > .via:first-child{grid-column:1;grid-row:1}
+  .app.passos #sheet > .via:first-child:only-child{grid-column:1 / -1}
+  .app.passos #sheet > .controle-saida{grid-column:1;grid-row:2;margin-top:0!important}
+  .app.passos #sheet > .corte{display:none}
+  .app.passos #sheet > .via:last-child:not(:first-child):not(.controle-saida){grid-column:2;grid-row:1 / span 2}
+  .app.passos #sheet .vdeliv{font-size:12px;line-height:1.45;padding:8px 12px}
+  .app.passos #sheet .vdeliv-campo{margin-bottom:4px}
+  .app.passos #sheet .vdeliv > div{margin-bottom:5px!important}
+  .app.passos #sheet .vcheck{width:250px!important}
+  .app.passos #sheet .vcheck .checklist-box{margin-top:0;display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+  .app.passos #sheet .vcheck .ctit{grid-column:1 / -1}
+  .app.passos #sheet .vcheck .citem{font-size:11px}
 }
 
 /* ---------- NAVEGAÇÃO ---------- */
@@ -183,6 +200,18 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 }
 .pedido-header-label{opacity:.85;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 .pedido-header-num{font-size:16px;font-weight:800}
+.faixa-pedido{display:none;align-items:center;gap:14px;margin-bottom:10px;padding:8px 14px;background:#fff;border:1px solid var(--border);border-left:6px solid var(--rose);border-radius:12px;box-shadow:var(--shadow)}
+.faixa-pedido.on{display:flex}
+.fp-num{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--rose);color:#fff;border-radius:10px;padding:5px 16px;min-width:92px}
+.fp-num span{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;opacity:.9;font-weight:700}
+.fp-num b{font-size:26px;line-height:1.05;font-weight:800}
+.fp-info{flex:1;min-width:0}
+.fp-cli{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-det{font-size:12px;color:var(--muted);margin-top:2px}
+.fp-total{text-align:right}
+.fp-total span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.fp-total b{font-size:18px;color:var(--green);font-weight:800}
+@media(max-width:600px){.fp-num b{font-size:22px}.fp-cli{font-size:14px}.faixa-pedido{gap:9px;padding:7px 10px}}
 
 /* ---------- CATÁLOGO (grid de produtos) ---------- */
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
@@ -285,6 +314,31 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .selo-insp{position:absolute;top:4px;left:4px;background:rgba(185,138,74,.9);color:#fff;font-size:9px;padding:2px 5px;border-radius:6px}
 .selo-var{position:absolute;top:4px;left:4px;background:rgba(90,110,170,.9);color:#fff;font-size:9px;padding:2px 5px;border-radius:6px}
 
+
+/* ===== IMPRESSÃO TÉRMICA 72mm (só aparece ao imprimir pelo botão 🧾) ===== */
+#termica{display:none}
+.tm{width:72mm;box-sizing:border-box;padding:1.5mm 2mm;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.3;color:#000;background:#fff}
+.tm *{color:#000!important;background:transparent!important;box-sizing:border-box}
+.tm .tm-tit{text-align:center;font-weight:900;font-size:13px;letter-spacing:.04em;border-top:2px solid #000;border-bottom:2px solid #000;padding:2px 0;margin:0 0 3px}
+.tm .tm-num{text-align:center;font-weight:900;font-size:30px;line-height:1.05;margin:2px 0}
+.tm .tm-g{font-size:15px;font-weight:900}
+.tm .tm-c{text-align:center}
+.tm .tm-sep{border:0;border-top:1px dashed #000;margin:4px 0}
+.tm .tm-corte{border:0;border-top:2px dashed #000;margin:8px 0 4px;text-align:center;font-size:10px;font-weight:700}
+.tm .tm-it{margin:2px 0;font-weight:700;word-break:break-word}
+.tm .tm-ad{padding-left:10px;font-size:12px;font-weight:700}
+.tm .tm-sub{padding-left:10px;font-size:11px}
+.tm .tm-lin{display:flex;justify-content:space-between;gap:6px}
+.tm .tm-tot{display:flex;justify-content:space-between;font-weight:900;font-size:17px;border-top:2px solid #000;margin-top:3px;padding-top:2px}
+.tm .tm-box{border:2px solid #000;text-align:center;font-weight:900;font-size:15px;padding:3px;margin:4px 0}
+.tm .tm-inv{background:#000!important;color:#fff!important;text-align:center;font-weight:900;font-size:14px;padding:3px;margin:4px 0}
+.tm .tm-inv *{color:#fff!important}
+.tm .tm-ln{border-bottom:1px solid #000;display:inline-block;min-width:30mm}
+.tm .tm-b{font-weight:900}
+.tm .tm-p{font-size:11px}
+body.imp-termica>*{display:none!important}
+body.imp-termica>#termica{display:block!important}
+body.imp-termica{background:#fff!important;margin:0!important;padding:0!important}
 @media print{
   body{background:#fff}
   .app{padding:0;max-width:100%}
@@ -387,12 +441,6 @@ async function obterProximoNumeroDaNuvem(){
 <datalist id="ad-sugestoes"></datalist>
 <div class="app passos">
 
-<!-- CABEÇALHO: número do pedido, sempre visível -->
-<div class="pedido-header no-print">
-  <span class="pedido-header-label">Pedido</span>
-  <span class="pedido-header-num" id="nped-topo">—</span>
-</div>
-
 <!-- NAV: Pedido → Itens → Pagamento → Entregador → Comanda → Histórico -->
 <div class="nav no-print">
   <button class="ntab on" onclick="irParaAba('ped')">1. Pedido</button>
@@ -405,13 +453,23 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab" onclick="window.open(URL_APP_CLIENTES,'_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
 </div>
 
+<!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
+<div id="faixa-pedido" class="faixa-pedido on no-print">
+  <div class="fp-num"><span>Pedido nº</span><b id="nped-topo">—</b></div>
+  <div class="fp-info">
+    <div class="fp-cli" id="fp-cli">Cliente ainda sem nome</div>
+    <div class="fp-det" id="fp-det"></div>
+  </div>
+  <div class="fp-total"><span>Total</span><b id="fp-total">R$ 0,00</b></div>
+</div>
+
 <!-- ===== 1. PEDIDO ===== -->
 <div id="ped-pnl" class="pnl on no-print">
   <div class="fc">
     <div class="ft">Cliente (quem compra)</div>
     <div class="r2">
       <div style="position:relative">
-        <label class="fl">WhatsApp do cliente <span style="font-weight:400;color:var(--muted)">— puxa o cadastro</span></label>
+        <label class="fl">WhatsApp do cliente</label>
         <div style="display:flex;gap:6px;align-items:center">
           <input id="ctel" type="tel" inputmode="numeric" autocomplete="off" placeholder="(49) 9 9999-9999" style="flex:1" oninput="atualizarLinkWhatsApp();sugerirClientes('tel')" onfocus="sugerirClientes('tel')" onblur="esconderSugestoesClientes()"/>
           <a id="wpp-link-btn" href="#" target="_blank"
@@ -487,7 +545,7 @@ async function obterProximoNumeroDaNuvem(){
   </div>
   <div class="fc">
     <div class="ft">OBS. para a loja</div>
-    <textarea id="obs" placeholder="Ex: Não tem bombom suficiente, substituir por..."></textarea>
+    <textarea id="obs" placeholder="Ex: Não tem bombom suficiente, substituir por..." oninput="sincronizarObsRetirada('obs')"></textarea>
   </div>
   <div class="acts">
     <button class="btn btnp" onclick="irParaAba('ent')">Próximo: Entrega/Retirada →</button>
@@ -506,7 +564,7 @@ async function obterProximoNumeroDaNuvem(){
           <option value="RETIRADA">Retirada</option>
         </select>
       </div>
-      <div><label class="fl">Valor da entrega (R$)</label><input id="taxa-rapida" type="number" min="0" step="0.01" placeholder="0,00" oninput="sincronizarTaxaEntrega('rapido')"/></div>
+      <div id="campo-taxa-rapida"><label class="fl">Valor da entrega (R$)</label><input id="taxa-rapida" type="number" min="0" step="0.01" placeholder="0,00" oninput="sincronizarTaxaEntrega('rapido')"/></div>
     </div>
   </div>
   <div id="entregador-campos">
@@ -547,8 +605,15 @@ async function obterProximoNumeroDaNuvem(){
       </div>
     </div>
   </div>
-  <div id="retirada-aviso" class="fc" style="display:none;text-align:center;padding:24px;color:var(--muted)">
-    🏠 Retirada na loja — sem necessidade de dados de entregador.
+  <div id="retirada-aviso" class="fc" style="display:none">
+    <div class="ft">🏠 Retirada na loja</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Sem entrega e sem taxa. Use a observação para avisar a loja como entregar.</div>
+    <label class="fl">OBS. da retirada</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+      <button type="button" class="btn" onclick="adicionarObsRetirada('Colocar em uma caixa')">📦 Colocar em uma caixa</button>
+      <button type="button" class="btn" onclick="adicionarObsRetirada('Colocar sacola escondendo')">🛍️ Colocar sacola escondendo</button>
+    </div>
+    <textarea id="r-obs" placeholder="Ex: Colocar em uma caixa. Colocar sacola escondendo." oninput="sincronizarObsRetirada('r-obs')"></textarea>
   </div>
   <div class="acts">
     <button class="btn btnp" onclick="irParaAba('pgto')">Próximo: Pagamento →</button>
@@ -612,6 +677,7 @@ async function obterProximoNumeroDaNuvem(){
 
   <div class="acts no-print" style="margin-bottom:14px">
     <button class="btn btnp" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+    <button class="btn btnp" onclick="imprimirTermica()">🧾 Imprimir térmica 72mm</button>
     <button class="btn" onclick="irParaAba('ent')">← Entregador</button>
     <button class="btn btnd" onclick="resetarComanda()">🔄 Resetar</button>
     <span style="font-size:12px;color:var(--green)" id="auto-saved-msg"></span>
@@ -703,7 +769,8 @@ function irParaAba(aba){
   var indice = abas.indexOf(aba);
   document.querySelectorAll('.ntab').forEach(function(botao, i){ botao.classList.toggle('on', i === indice); });
   document.querySelectorAll('.pnl').forEach(function(painel, i){ painel.classList.toggle('on', i === indice); });
-  var appEl = document.querySelector('.app'); if(appEl) appEl.classList.toggle('larga', aba === 'hist' || aba === 'final'); if(appEl) appEl.classList.toggle('passos', aba === 'ped' || aba === 'it' || aba === 'ent' || aba === 'pgto' || aba === 'prev');
+  var appEl = document.querySelector('.app'); if(appEl) appEl.classList.toggle('larga', aba === 'hist' || aba === 'final'); var emEtapa = (aba === 'ped' || aba === 'it' || aba === 'ent' || aba === 'pgto' || aba === 'prev'); if(appEl) appEl.classList.toggle('passos', emEtapa);
+  var faixa = document.getElementById('faixa-pedido'); if(faixa) faixa.classList.toggle('on', emEtapa); atualizarFaixaPedido();
   if(aba === 'prev') montarFolhaDaComanda();
 }
 
@@ -712,6 +779,20 @@ function irParaAba(aba){
 ===================================================================== */
 function valorCampo(id){ return (document.getElementById(id) || {}).value || ''; }
 function campoMarcado(id){ var el = document.getElementById(id); return !!(el && el.checked); }
+function atualizarFaixaPedido(){
+  var nome = valorCampo('cnome').trim();
+  var el = document.getElementById('fp-cli'); if(el) el.textContent = nome || 'Cliente ainda sem nome';
+  var dados = [];
+  var tipo = valorCampo('tipo-ent'); if(tipo) dados.push(tipo === 'RETIRADA' ? '🏠 Retirada' : '🚚 Entrega');
+  var dt = valorCampo('dped');
+  if(dt){ var p = dt.split('-'); dados.push(p[2] + '/' + p[1] + (diaDaSemanaDeData(dt) ? ' (' + diaDaSemanaDeData(dt) + ')' : '')); }
+  var hi = valorCampo('hor-ini'), hf = valorCampo('hor-fim');
+  if(hi) dados.push('⏰ ' + hi + (hf ? ' até ' + hf : ''));
+  var det = document.getElementById('fp-det'); if(det) det.textContent = dados.join('  ·  ');
+  var tot = document.getElementById('fp-total'); if(tot){ try{ tot.textContent = formatarMoeda(calcularFaltaPagar().total); }catch(e){} }
+}
+document.addEventListener('input', function(){ atualizarFaixaPedido(); });
+document.addEventListener('change', function(){ atualizarFaixaPedido(); });
 function definirNumeroPedido(num){
   var campo = document.getElementById('nped'); if(campo) campo.value = num || '';
   var topo = document.getElementById('nped-topo'); if(topo) topo.textContent = num || '—';
@@ -760,12 +841,32 @@ function diaDaSemanaDeData(dataISO){
    RETIRADA x ENTREGA: quando é retirada, não existe entregador —
    some com a aba e pula direto pra Comanda.
 ===================================================================== */
+/* Na retirada o recado é o mesmo "OBS. para a loja" do passo Itens, só que escrito aqui também */
+function sincronizarObsRetirada(origem){
+  var a = document.getElementById('obs'), b = document.getElementById('r-obs'); if(!a || !b) return;
+  if(origem === 'r-obs') a.value = b.value; else b.value = a.value;
+  if(typeof salvarPedidoAutomaticamente === 'function'){ try{ salvarPedidoAutomaticamente(); }catch(e){} }
+}
+function adicionarObsRetirada(texto){
+  var b = document.getElementById('r-obs'); if(!b) return;
+  if(b.value.toLowerCase().indexOf(texto.toLowerCase()) !== -1) return;     // já está escrito
+  b.value = b.value.trim() ? b.value.trim().replace(/[.;]?$/, '') + '. ' + texto : texto;
+  sincronizarObsRetirada('r-obs');
+}
 function atualizarVisibilidadeEntregador(){
   var retirada = valorCampo('tipo-ent') === 'RETIRADA';
   var campos = document.getElementById('entregador-campos');
   if(campos) campos.style.display = retirada ? 'none' : '';
   var aviso = document.getElementById('retirada-aviso');
   if(aviso) aviso.style.display = retirada ? 'block' : 'none';
+  var campoTaxa = document.getElementById('campo-taxa-rapida');
+  if(campoTaxa) campoTaxa.style.display = retirada ? 'none' : '';
+  if(retirada && (parseFloat(valorCampo('taxa')) || 0) !== 0){   // retirada não cobra entrega
+    var tr = document.getElementById('taxa-rapida'); if(tr) tr.value = '';
+    sincronizarTaxaEntrega('rapido');
+  }
+  var obsLoja = document.getElementById('obs'), obsRet = document.getElementById('r-obs');
+  if(obsLoja && obsRet) obsRet.value = obsLoja.value;
 }
 function calcularFaltaPagar(){
   var subtotal = itensPedido.reduce(function(s, item){ return s + item.q * item.u + totalAdicionaisDoItem(item); }, 0);
@@ -1119,7 +1220,7 @@ function restaurarEstado(s){
   itensPedido = (s.its || []).map(function(it){
     return { n: it.n, cod: it.cod || '', q: it.q, u: it.u, img: it.img || null, imgUrl: it.imgUrl || null, tipoFlor: it.tipoFlor || '', corFlor: it.corFlor || '', corEmbal: it.corEmbal || '', adicionais: it.adicionais || [] };
   });
-  aplicarMascaraTelefones(); atualizarDiaSemana(); renderizarItens();
+  aplicarMascaraTelefones(); atualizarDiaSemana(); renderizarItens(); atualizarFaixaPedido();
 }
 
 function montarPedidoParaHistorico(){
@@ -1188,13 +1289,32 @@ function abaAtualDoApp(){
   botoes.forEach(function(b, i){ if(b.classList.contains('on') && abas[i]) atual = abas[i]; });
   return atual;
 }
-function imprimirPedido(id){
+function imprimirTermica(){
+  montarFolhaDaComanda();
+  var st = document.createElement('style'); st.id = 'termica-page';
+  document.head.appendChild(st);
+  document.body.classList.add('imp-termica');
+  /* o Chrome não aceita altura "auto": mede o cupom e fecha a página no tamanho exato (rolo sem sobra de papel) */
+  var cupom = document.querySelector('#termica .tm');
+  var altMm = cupom ? Math.ceil(cupom.getBoundingClientRect().height * 25.4 / 96) + 3 : 150;
+  st.textContent = '@page{size:72mm ' + altMm + 'mm;margin:0}';
+  var fim = function(){
+    window.removeEventListener('afterprint', fim);
+    document.body.classList.remove('imp-termica');
+    var e = document.getElementById('termica-page'); if(e) e.remove();
+  };
+  window.addEventListener('afterprint', fim);
+  setTimeout(function(){ window.print(); }, 150);
+}
+
+function imprimirPedido(id, termica){
   var p = historico.find(function(p){ return p.id === id; }); if(!p) return;
   var origem = abaAtualDoApp();
   restaurarEstado(p.state);
   irParaAba('prev');                       // monta a folha (a impressão só leva a comanda)
   var voltar = function(){ window.removeEventListener('afterprint', voltar); irParaAba(origem); };
   window.addEventListener('afterprint', voltar);
+  if(termica){ imprimirTermica(); return; }
   setTimeout(function(){ window.print(); }, 250);
 }
 
@@ -1257,6 +1377,7 @@ function linhaHistoricoHtml(p, visaoFinalizados){
         + botoesStatusProducao
         + botaoStatus
         + '<button onclick="imprimirPedido(' + p.id + ')">🖨</button>'
+        + '<button title="Imprimir na térmica 72mm" onclick="imprimirPedido(' + p.id + ',true)">🧾</button>'
         + '<button onclick="editarPedido(' + p.id + ')">✏️</button>'
         + '<button onclick="apagarPedido(' + p.id + ')" style="color:var(--red)">🗑</button>'
         + (p.state && p.state.ctel
@@ -1610,7 +1731,7 @@ function montarFolhaDaComanda(){
           + '</table>'
           + fotosHtml
         + '</div>'
-        + '<div style="width:140px;padding:5px;border-left:1px solid #000;flex-shrink:0">' + checklistHtml + '</div>'
+        + '<div class="vcheck" style="width:140px;padding:5px;border-left:1px solid #000;flex-shrink:0">' + checklistHtml + '</div>'
       + '</div>'
     + '</div>';
 
@@ -1675,6 +1796,77 @@ function montarFolhaDaComanda(){
         + '</div>'
       + '</div>';
   }
+
+
+  /* ===== Cupom da térmica 72mm (preto e branco, uma coluna) ===== */
+  var T = function(x){ return escapeHTML(String(x == null ? '' : x)); };
+  var tHtml = '<div class="tm">'
+    + '<div class="tm-tit">CONFEITOS DA MANU</div>'
+    + '<div class="tm-c" style="font-size:11px;font-weight:700">PEDIDO Nº</div>'
+    + '<div class="tm-num">' + T(numeroPedido || '—') + '</div>'
+    + '<div class="tm-c tm-g">' + (tipoEntrega === 'RETIRADA' ? 'RETIRADA' : 'ENTREGA') + '</div>'
+    + '<div class="tm-c tm-b" style="font-size:14px">' + T(dataTexto) + '</div>'
+    + '<div class="tm-c tm-g">' + T(horario) + '</div>'
+    + '<hr class="tm-sep">'
+    + '<div><b>CLIENTE:</b> ' + T(valorCampo('cnome')) + '</div>'
+    + (valorCampo('ctel') ? '<div><b>FONE:</b> ' + T(valorCampo('ctel')) + '</div>' : '')
+    + '<hr class="tm-sep">';
+  itensPedido.forEach(function(item){
+    var sub = '';
+    if(item.tipoFlor === 'natural') sub = 'Flor natural'; else if(item.tipoFlor === 'cetim') sub = 'Flor cetim';
+    if(item.corFlor) sub += (sub ? ' · ' : '') + 'Cor: ' + item.corFlor;
+    if(item.corEmbal) sub += (sub ? ' · ' : '') + 'Emb: ' + item.corEmbal;
+    tHtml += '<div class="tm-it tm-lin"><span>' + (item.q > 1 ? item.q + 'x ' : '') + (item.cod ? '#' + T(item.cod) + ' ' : '') + T(item.n) + '</span>'
+      + '<span>' + ((item.u > 0 || totalAdicionaisDoItem(item) > 0) ? formatarValor(item.q * item.u + totalAdicionaisDoItem(item)) : '') + '</span></div>';
+    if(sub) tHtml += '<div class="tm-sub">' + T(sub) + '</div>';
+    (item.adicionais || []).forEach(function(ad){
+      tHtml += '<div class="tm-ad">+ ' + T(descricaoAdicional(ad)) + (ad.valor > 0 ? ' (' + formatarValor(ad.valor) + ')' : '') + '</div>';
+    });
+  });
+  tHtml += '<hr class="tm-sep">';
+  var obsT = [];
+  if(valorCampo('obs')) obsT.push('<b>OBS:</b> ' + T(valorCampo('obs')));
+  if(valorCampo('vai-cartao')) obsT.push('<b>Cartão:</b> ' + T(valorCampo('vai-cartao')));
+  if(valorCampo('id-cartao')) obsT.push('<b>Identificar:</b> ' + T(valorCampo('id-cartao')));
+  if(valorCampo('remetente')) obsT.push('<b>Envia:</b> ' + T(valorCampo('remetente')));
+  if(valorCampo('presenteado')) obsT.push('<b>Presenteado:</b> ' + T(valorCampo('presenteado')));
+  if(obsT.length) tHtml += obsT.map(function(l){ return '<div>' + l + '</div>'; }).join('') + '<hr class="tm-sep">';
+  if(desconto > 0) tHtml += '<div class="tm-lin"><span>Desconto</span><span>- ' + formatarValor(desconto) + '</span></div>';
+  if(tipoEntrega !== 'RETIRADA' && taxa > 0) tHtml += '<div class="tm-lin"><span>Entrega</span><span>' + formatarValor(taxa) + '</span></div>';
+  tHtml += '<div class="tm-tot"><span>TOTAL</span><span>R$ ' + formatarValor(total) + '</span></div>';
+  if(sinalPago > 0 && !tudoPago) tHtml += '<div class="tm-lin"><span>Já pago</span><span>R$ ' + formatarValor(sinalPago) + '</span></div>';
+  if(tudoPago){
+    tHtml += '<div class="tm-inv">✓ TUDO PAGO</div>';
+  }else{
+    tHtml += '<div class="tm-box">FALTA PAGAR<br>R$ ' + formatarValor(faltaPagar) + '<br><span style="font-size:11px">' + T(formaPagamento ? formaPagamento.toUpperCase() : '') + '</span></div>';
+    if(valorCampo('cpgto') === 'Dinheiro'){
+      if(trocoOpcao === 'sim') tHtml += '<div class="tm-c tm-p">Troco p/ R$ ' + formatarValor(parseFloat(valorCampo('troco-val')) || 0) + '</div>';
+      else if(trocoOpcao === 'perguntar') tHtml += '<div class="tm-c tm-p">Perguntar troco</div>';
+      else if(trocoOpcao === 'nao') tHtml += '<div class="tm-c tm-p">Sem troco</div>';
+    }
+  }
+  if(tipoEntrega === 'ENTREGA'){
+    tHtml += '<hr class="tm-corte"><div class="tm-c tm-p">✂ - - - corte aqui - - - ✂</div>'
+      + '<div class="tm-tit">VIA DO ENTREGADOR</div>'
+      + (campoMarcado('e-anonimo') ? '<div class="tm-inv">ENTREGA ANÔNIMA<br>NÃO REVELAR QUEM ENVIOU</div>' : '')
+      + '<div class="tm-lin"><span class="tm-g">Nº ' + T(numeroPedido) + '</span><span class="tm-b">' + T(horario) + '</span></div>'
+      + '<div class="tm-b">' + T(dataTexto) + '</div>'
+      + '<hr class="tm-sep">'
+      + '<div><b>RECEBE:</b> ' + T(valorCampo('e-recebe')) + '</div>'
+      + (valorCampo('e-wpp') ? '<div><b>FONE:</b> ' + T(valorCampo('e-wpp')) + '</div>' : '')
+      + '<div class="tm-p">⚠ Contato só se extremamente necessário</div>'
+      + '<div style="margin-top:3px"><b>END.:</b> ' + T(valorCampo('e-end')) + '</div>'
+      + (valorCampo('e-bairro') ? '<div><b>BAIRRO:</b> ' + T(valorCampo('e-bairro')) + '</div>' : '')
+      + (valorCampo('e-comp') ? '<div><b>COMPL.:</b> ' + T(valorCampo('e-comp')) + '</div>' : '')
+      + (valorCampo('e-obs') ? '<div><b>OBS:</b> ' + T(valorCampo('e-obs')) + '</div>' : '')
+      + '<hr class="tm-sep">'
+      + '<div><b>Produto(s):</b> ' + itensPedido.map(function(i){ return (i.q > 1 ? i.q + 'x ' : '') + T(i.n); }).join(', ') + '</div>'
+      + (tudoPago ? '<div class="tm-inv">✓ TUDO PAGO</div>'
+        : '<div class="tm-box">COBRAR R$ ' + formatarValor(faltaPagar) + '<br><span style="font-size:11px">' + T(formaPagamento ? formaPagamento.toUpperCase() : 'A definir') + '</span></div>')
+      + '<div style="margin-top:6px">Saiu às: <span class="tm-ln" style="min-width:30mm"></span></div><div style="margin-top:6px">Entregador: <span class="tm-ln" style="min-width:36mm"></span></div>';
+  }
+  tHtml += '<div style="height:10mm"></div></div>';
+  var elT = document.getElementById('termica'); if(elT) elT.innerHTML = tHtml;
 
   document.getElementById('sheet').innerHTML = viaLoja + controleSaidaHtml + viaEntregadorHtml;
   atualizarPreviaWhatsApp();
@@ -2009,5 +2201,6 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
   }
 })();
 </script>
+<div id="termica"></div>
 </body>
 </html>
