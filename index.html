@@ -63,11 +63,12 @@ body{
   .app.passos #prev-pnl #wpp-resumo-box{display:none!important}
   .app.passos #prev-pnl #auto-saved-msg{display:none}
   .app.passos #sheet{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);column-gap:12px;row-gap:8px;align-items:start}
-  .app.passos #sheet > .via:first-child{grid-column:1;grid-row:1}
+  .app.passos #sheet > .via:first-child{grid-column:1;grid-row:1 / span 2}
   .app.passos #sheet > .via:first-child:only-child{grid-column:1 / -1}
-  .app.passos #sheet > .controle-saida{grid-column:1;grid-row:2;margin-top:0!important}
+  .app.passos #sheet > .controle-saida{grid-column:2;grid-row:2;margin-top:0!important}
   .app.passos #sheet > .corte{display:none}
-  .app.passos #sheet > .via:last-child:not(:first-child):not(.controle-saida){grid-column:2;grid-row:1 / span 2}
+  .app.passos #sheet > .via:last-child:not(:first-child):not(.controle-saida){grid-column:2;grid-row:1}
+  .app.passos #sheet .vtable td{height:23px;padding:3px 6px}
   .app.passos #sheet .vdeliv{font-size:12px;line-height:1.45;padding:8px 12px}
   .app.passos #sheet .vdeliv-campo{margin-bottom:4px}
   .app.passos #sheet .vdeliv > div{margin-bottom:5px!important}
@@ -340,6 +341,7 @@ body.imp-termica>*{display:none!important}
 body.imp-termica>#termica{display:block!important}
 body.imp-termica{background:#fff!important;margin:0!important;padding:0!important}
 @media print{
+  #sheet{zoom:1!important;width:auto!important}
   body{background:#fff}
   .app{padding:0;max-width:100%}
   .nav,.acts,.no-print{display:none!important}
@@ -1289,6 +1291,20 @@ function abaAtualDoApp(){
   botoes.forEach(function(b, i){ if(b.classList.contains('on') && abas[i]) atual = abas[i]; });
   return atual;
 }
+
+/* Na aba 5, encolhe a folha na tela (só visual) até caber na altura da janela, pra não precisar rolar */
+function ajustarZoomComanda(){
+  var sh = document.getElementById('sheet'); if(!sh) return;
+  sh.style.zoom = ''; sh.style.width = '';
+  var pnl = document.getElementById('prev-pnl');
+  if(!pnl || !pnl.classList.contains('on') || window.innerWidth < 1000) return;
+  var h = sh.offsetHeight; if(!h) return;
+  var topo = sh.getBoundingClientRect().top + window.pageYOffset;
+  var z = Math.max(0.7, Math.min(1, (window.innerHeight - topo - 14) / h));
+  if(z < 0.99){ sh.style.zoom = z; }
+}
+window.addEventListener('resize', function(){ ajustarZoomComanda(); });
+
 function imprimirTermica(){
   montarFolhaDaComanda();
   var st = document.createElement('style'); st.id = 'termica-page';
@@ -1870,6 +1886,7 @@ function montarFolhaDaComanda(){
 
   document.getElementById('sheet').innerHTML = viaLoja + controleSaidaHtml + viaEntregadorHtml;
   atualizarPreviaWhatsApp();
+  ajustarZoomComanda();
   salvarPedidoAutomaticamente();
 }
 
