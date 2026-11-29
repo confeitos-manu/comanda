@@ -1333,13 +1333,16 @@ function abaAtualDoApp(){
   return atual;
 }
 
-/* Setas do teclado trocam de aba. Fora dos campos: ← →. Dentro dos campos (onde a seta move o cursor): Alt + ← →. */
+/* Setas do teclado trocam de aba. Fora dos campos: ← →. Dentro dos campos (onde a seta move o cursor): Alt + Shift + ← →.
+   (Alt + ← sozinho é o "voltar página" do navegador, por isso não é usado.) */
 document.addEventListener('keydown', function(e){
   if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  if(e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if(e.ctrlKey || e.metaKey) return;
+  if(e.altKey && !e.shiftKey) return;            // Alt + ← é do navegador: deixa quieto
+  if(e.shiftKey && !e.altKey) return;            // Shift + seta seleciona texto
   var el = document.activeElement, tag = el && el.tagName ? el.tagName.toUpperCase() : '';
   var digitando = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable);
-  if(digitando && !e.altKey) return;
+  if(digitando && !(e.altKey && e.shiftKey)) return;
   var abas = ['ped','it','ent','pgto','prev','hist','final'];
   var i = abas.indexOf(abaAtualDoApp());
   if(i < 0) return;
