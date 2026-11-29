@@ -72,6 +72,10 @@ body{
   .app.passos #sheet .vdeliv{font-size:12px;line-height:1.45;padding:8px 12px}
   .app.passos #sheet .vdeliv-campo{margin-bottom:4px}
   .app.passos #sheet .vdeliv > div{margin-bottom:5px!important}
+  .app.passos #sheet .obs-l{display:inline-block;margin-right:16px}
+  .app.passos #sheet .obs-t{display:block;margin-bottom:3px}
+  .app.passos #sheet .vh-i{display:inline-block;margin-left:14px}
+  .app.passos #sheet .vh-r{text-align:right}
   .app.passos #sheet .vcheck{width:250px!important}
   .app.passos #sheet .vcheck .checklist-box{margin-top:0;display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
   .app.passos #sheet .vcheck .ctit{grid-column:1 / -1}
@@ -1329,6 +1333,24 @@ function abaAtualDoApp(){
   return atual;
 }
 
+/* Setas do teclado trocam de aba. Fora dos campos: ← →. Dentro dos campos (onde a seta move o cursor): Alt + ← →. */
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if(e.ctrlKey || e.metaKey || e.shiftKey) return;
+  var el = document.activeElement, tag = el && el.tagName ? el.tagName.toUpperCase() : '';
+  var digitando = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (el && el.isContentEditable);
+  if(digitando && !e.altKey) return;
+  var abas = ['ped','it','ent','pgto','prev','hist','final'];
+  var i = abas.indexOf(abaAtualDoApp());
+  if(i < 0) return;
+  var j = e.key === 'ArrowRight' ? i + 1 : i - 1;
+  if(j < 0 || j >= abas.length) return;
+  e.preventDefault();
+  if(digitando && el.blur) el.blur();            // o blur salva o pedido, como ao clicar na aba
+  irParaAba(abas[j]);
+  window.scrollTo(0, 0);
+});
+
 /* Na aba 5, encolhe a folha na tela (só visual) até caber na altura da janela, pra não precisar rolar */
 function ajustarZoomComanda(){
   var sh = document.getElementById('sheet'); if(!sh) return;
@@ -1757,9 +1779,9 @@ function montarFolhaDaComanda(){
           + (valorCampo('ctel') ? ' &nbsp; ' + valorCampo('ctel') : '')
         + '</div>'
         + '<div class="vh-r">'
-          + 'DATA: ' + dataTexto + '<br>'
-          + 'HORÁRIO: ' + horario + '<br>'
-          + 'TIPO: <b>' + tipoEntrega + '</b>'
+          + '<div class="vh-i">DATA: ' + dataTexto + '</div>'
+          + '<div class="vh-i">HORÁRIO: ' + horario + '</div>'
+          + '<div class="vh-i">TIPO: <b>' + tipoEntrega + '</b></div>'
         + '</div>'
       + '</div>'
       + '<div style="display:flex;gap:0">'
@@ -1769,11 +1791,11 @@ function montarFolhaDaComanda(){
             + linhasHtml
             + '<tr>'
               + '<td rowspan="4" style="vertical-align:top;padding-top:4px;font-size:10px">'
-                + '<b>OBS.:</b> ' + (valorCampo('obs') || '')
-                + (valorCampo('vai-cartao') ? '<br>Cartão: ' + valorCampo('vai-cartao') : '')
-                + (valorCampo('id-cartao') ? '<br>Identificar: ' + valorCampo('id-cartao') : '')
-                + (valorCampo('remetente') ? '<br>Envia: ' + valorCampo('remetente') : '')
-                + (valorCampo('presenteado') ? '<br>Presenteado: ' + valorCampo('presenteado') : '')
+                + '<span class="obs-t"><b>OBS.:</b> ' + (valorCampo('obs') || '') + '</span>'
+                + (valorCampo('vai-cartao') ? '<div class="obs-l">Cartão: ' + valorCampo('vai-cartao') + '</div>' : '')
+                + (valorCampo('id-cartao') ? '<div class="obs-l">Identificar: ' + valorCampo('id-cartao') + '</div>' : '')
+                + (valorCampo('remetente') ? '<div class="obs-l">Envia: ' + valorCampo('remetente') + '</div>' : '')
+                + (valorCampo('presenteado') ? '<div class="obs-l">Presenteado: ' + valorCampo('presenteado') + '</div>' : '')
               + '</td>'
               + '<td class="lbl">Desconto</td>'
               + '<td class="vr">' + (desconto > 0 ? '- ' + formatarValor(desconto) : '&nbsp;') + '</td>'
