@@ -1349,6 +1349,7 @@ function capturarEstadoAtual(){
   };
 }
 function restaurarEstado(s){
+  versaoBase = (s && s.editadoEm) || '';
   var setValor = function(id, v){ var el = document.getElementById(id); if(el) el.value = v || ''; };
   setValor('cnome', s.cnome); setValor('ctel', s.ctel); setValor('vai-cartao', /^n(ã|a)o$/i.test((s.vai_cartao||'').trim()) ? 'Não' : (s.vai_cartao ? 'Sim' : ''));
   setValor('id-cartao', s.id_cartao); setValor('remetente', s.remetente); setValor('presenteado', s.presenteado);
@@ -1390,40 +1391,166 @@ function telefoneConfirmado(){
 }
 function pedidoPodeSalvar(){ return telefoneConfirmado() || valorCampo('cnome').trim().length >= 2; }
 var reservandoNumero = false, numeroReservado = '';
+async function proximoNumeroLivre(){
+  /* Olha o maior número da nuvem + do histórico daqui e só entrega um número que ninguém usou ainda */
+  var linhas = await supabaseFetch('/rest/v1/config?chave=eq.ultimo_num');
+  var atual = linhas && linhas.length ? parseInt(linhas[0].valor) || 0 : 0;
+  var recentes = await supabaseFetch('/rest/v1/pedidos?select=num&order=id.desc&limit=30');
+  var maior = (recentes || []).reduce(function(m, p){ return Math.max(m, parseInt(p.num) || 0); }, 0);
+  var local = parseInt(proximoNumeroLocal()) - 1;
+  var cand = Math.max(atual, maior, local) + 1;
+  for(var t = 0; t < 50; t++){
+    var r = await supabaseFetch('/rest/v1/pedidos?num=eq.' + encodeURIComponent(String(cand).padStart(3, '0')) + '&select=id&limit=1');
+    if(r !== null && r.length){ cand++; continue; }
+    break;
+  }
+  await supabaseFetch('/rest/v1/config?chave=eq.ultimo_num', { method: 'PATCH', body: JSON.stringify({ valor: String(cand) }) });
+  return String(cand).padStart(3, '0');
+}
 async function reservarNumeroPedido(){
   var numero;
-  try{ numero = await obterProximoNumeroDaNuvem(); }catch(e){ numero = proximoNumeroLocal(); }
-  var local = parseInt(proximoNumeroLocal());                       // nunca repete um número que já existe aqui
-  if(parseInt(numero) < local) numero = String(local).padStart(3, '0');
+  try{ numero = await proximoNumeroLivre(); }catch(e){ numero = proximoNumeroLocal(); }
   definirNumeroPedido(numero);
   numeroReservado = numero;
 }
+
+/* ---- Vários aparelhos ao mesmo tempo: identificação, estado do fluxo e sincronização ---- */
+var MEU_ID = (function(){
+  try{ var v = localStorage.getItem('dispositivo_id'); if(!v){ v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); localStorage.setItem('dispositivo_id', v); } return v; }
+  catch(e){ return 'd' + Math.random().toString(36).slice(2, 9); }
+})();
+var pedidoAbertoId = null;     // id do pedido que está no formulário (null = pedido novo ainda não salvo)
+var versaoBase = '';           // "carimbo" da última versão do pedido aberto que este aparelho viu/gravou
+var idsNuvem = {};             // ids que sabemos que existem na nuvem (para perceber o que outra pessoa apagou)
+var CAMPOS_DE_FLUXO = ['statusProducao', 'finalizado', 'lancadoClientes', 'vendasRegistradas'];   // mexidos por botões / pelo app Clientes
+function mapearPedidoNuvem(p){
+  return { id: p.id, num: p.num, cliente: p.cliente, data: p.data, tipo: p.tipo, total: p.total, falta: p.falta, pgto: p.pgto, state: p.state || {}, finalizado: !!(p.state && p.state.finalizado), statusProducao: (p.state && p.state.statusProducao) || 'nenhum' };
+}
+async function lerPedidoDaNuvem(id){
+  var r = await supabaseFetch('/rest/v1/pedidos?id=eq.' + id + '&select=id,num,state');
+  if(r === null) return { erro: true, linha: null };
+  return { erro: false, linha: r.length ? r[0] : null };
+}
+async function atualizarEstadoNaNuvem(p, mudancas){
+  /* grava só o que mudou: lê o estado mais novo da nuvem, troca apenas esses campos e salva */
+  var lido = await lerPedidoDaNuvem(p.id);
+  var base = (!lido.erro && lido.linha) ? (lido.linha.state || {}) : (p.state || {});
+  var novo = Object.assign({}, base, mudancas);
+  await supabaseFetch('/rest/v1/pedidos?id=eq.' + p.id, {
+    method: 'PATCH',
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: JSON.stringify({ state: novo })
+  });
+  return novo;
+}
+function chaveEstavel(v){
+  if(Array.isArray(v)) return '[' + v.map(chaveEstavel).join(',') + ']';
+  if(v && typeof v === 'object') return '{' + Object.keys(v).sort().map(function(k){ return JSON.stringify(k) + ':' + chaveEstavel(v[k]); }).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+function conteudoDoPedido(st){ var c = Object.assign({}, st || {}); ['editadoEm', 'editadoPor'].concat(CAMPOS_DE_FLUXO).forEach(function(k){ delete c[k]; }); return chaveEstavel(c); }
+function aplicarEstadoDaNuvem(p, st){ p.state = st; p.finalizado = !!st.finalizado; p.statusProducao = st.statusProducao || 'nenhum'; }
+function atualizarTelasDosPedidos(){ salvarHistoricoLocal(); renderizarHistorico(); renderizarFinalizados(); atualizarContadorConferir(); }
+
+var sincronizandoAgora = false;
+async function sincronizarComNuvem(){
+  if(sincronizandoAgora || (typeof document !== 'undefined' && document.hidden)) return;
+  sincronizandoAgora = true;
+  try{
+    var linhas = await carregarPedidosDaNuvem();
+    if(!Array.isArray(linhas)) return;
+    var mudou = false, naNuvem = {};
+    linhas.forEach(function(r){
+      naNuvem[r.id] = true;
+      var novo = mapearPedidoNuvem(r), i = historico.findIndex(function(x){ return x.id === r.id; });
+      if(i < 0){ historico.push(novo); mudou = true; }
+      else if(JSON.stringify(historico[i].state) !== JSON.stringify(novo.state) || historico[i].num !== novo.num || historico[i].total !== novo.total){ historico[i] = novo; mudou = true; }
+    });
+    var antes = historico.length;
+    historico = historico.filter(function(p){ return !idsNuvem[p.id] || naNuvem[p.id]; });     // apagado por outra pessoa
+    if(historico.length !== antes) mudou = true;
+    idsNuvem = naNuvem;
+    historico.sort(function(a, b){ return b.id - a.id; });
+    if(mudou) atualizarTelasDosPedidos();
+    if(!pedidoAbertoId && !pedidoPodeSalvar() && numeroReservado !== valorCampo('nped')) definirNumeroPedido(proximoNumeroLocal());   // prévia do número sempre em dia
+  }catch(e){ console.error('Sincronização:', e); }
+  finally{ sincronizandoAgora = false; }
+}
+setInterval(sincronizarComNuvem, 20000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) sincronizarComNuvem(); });
+window.addEventListener('focus', function(){ sincronizarComNuvem(); });
+
+async function verificarNumeroUnico(pedido){
+  /* se duas pessoas ficaram com o mesmo número, quem tem o pedido mais novo troca para o próximo livre */
+  var r = await supabaseFetch('/rest/v1/pedidos?num=eq.' + encodeURIComponent(pedido.num) + '&select=id&order=id.asc');
+  if(!r || r.length < 2 || r[0].id === pedido.id) return;
+  var antigo = pedido.num, novo = await proximoNumeroLivre();
+  pedido.num = novo; if(pedido.state) pedido.state.nped = novo;
+  var i = historico.findIndex(function(x){ return x.id === pedido.id; });
+  if(i >= 0){ historico[i].num = novo; if(historico[i].state) historico[i].state.nped = novo; }
+  if(pedidoAbertoId === pedido.id){ definirNumeroPedido(novo); numeroReservado = novo; }
+  await salvarPedidoNaNuvem({ id: pedido.id, num: novo, cliente: pedido.cliente, data: pedido.data, tipo: pedido.tipo, total: pedido.total, falta: pedido.falta, pgto: pedido.pgto, state: pedido.state });
+  atualizarTelasDosPedidos();
+  mostrarAviso('⚠️ Outra pessoa ficou com o número #' + antigo + ' ao mesmo tempo. Seu pedido agora é o #' + novo + '.', 'erro');
+}
+
+var salvandoAgora = false, salvarOutraVez = false;
 function salvarPedidoAutomaticamente(){
   var msgAviso = document.getElementById('auto-saved-msg');
   if(!pedidoPodeSalvar()){
     if(msgAviso) msgAviso.textContent = '📝 Rascunho: preencha o nome ou o WhatsApp para salvar';
     return;
   }
-  var numeroAtual = valorCampo('nped');
-  if(numeroAtual !== numeroReservado && !historico.some(function(p){ return p.num === numeroAtual; })){     // pedido novo: reserva o número agora
-    if(reservandoNumero) return;
-    reservandoNumero = true;
-    reservarNumeroPedido().then(function(){ reservandoNumero = false; salvarPedidoAutomaticamente(); })
-      .catch(function(){ reservandoNumero = false; });
+  if(salvandoAgora){ salvarOutraVez = true; return; }        // uma gravação por vez; a última valendo
+  salvandoAgora = true;
+  _salvarPedido().catch(function(e){ console.error('Erro ao salvar:', e); }).then(function(){
+    salvandoAgora = false;
+    if(salvarOutraVez){ salvarOutraVez = false; salvarPedidoAutomaticamente(); }
+  });
+}
+async function _salvarPedido(){
+  var indice = pedidoAbertoId ? historico.findIndex(function(p){ return p.id === pedidoAbertoId; }) : -1;
+  var novoPedido = indice < 0;
+  if(novoPedido) await reservarNumeroPedido();              // número definitivo só agora, já conferido na nuvem
+  registrarNumeroUsado(valorCampo('nped'));
+  var pedido = montarPedidoParaHistorico();
+  var estLocal = {};
+  if(!novoPedido){ pedido.id = historico[indice].id; estLocal = historico[indice].state || {}; }
+
+  var estNuvem = null;
+  if(!novoPedido){
+    var lido = await lerPedidoDaNuvem(pedido.id);
+    if(!lido.erro && lido.linha){
+      estNuvem = lido.linha.state || {};
+      var alheio = estNuvem.editadoPor && estNuvem.editadoPor !== MEU_ID && (estNuvem.editadoEm || '') !== versaoBase;
+      if(alheio){                                           // outra pessoa mexeu neste pedido depois de você abrir
+        var hora = estNuvem.editadoEm ? new Date(estNuvem.editadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+        var sobrescrever = confirm('Outra pessoa alterou o pedido #' + pedido.num + (hora ? ' às ' + hora : '') + ' enquanto você estava com ele aberto.\n\nOK = salvar a SUA versão por cima.\nCancelar = trazer a versão dela para a tela (a sua alteração não será salva).');
+        if(!sobrescrever){
+          restaurarEstado(estNuvem);
+          var j = historico.findIndex(function(p){ return p.id === pedido.id; });
+          if(j >= 0){ historico[j].state = estNuvem; historico[j].cliente = estNuvem.cnome || historico[j].cliente; }
+          atualizarTelasDosPedidos();
+          return;
+        }
+      }
+    }
+  }
+  var fonte = estNuvem || estLocal;
+  if(!novoPedido && estNuvem && conteudoDoPedido(pedido.state) === conteudoDoPedido(estNuvem)){   // nada mudou: não grava nem muda o "carimbo"
+    if(estNuvem.editadoEm) versaoBase = estNuvem.editadoEm;
     return;
   }
-  var numero = valorCampo('nped');
-  registrarNumeroUsado(numero);
-  var pedido = montarPedidoParaHistorico();
-  var indiceExistente = historico.findIndex(function(p){ return p.num === numero; });
-  if(indiceExistente >= 0){
-    pedido.id = historico[indiceExistente].id;
-    pedido.finalizado = historico[indiceExistente].finalizado || false; // preserva o status, não reseta ao reabrir
-    pedido.statusProducao = historico[indiceExistente].statusProducao || 'nenhum';
-    var estAnt = historico[indiceExistente].state || {};
-    if(pedido.state){ pedido.state.finalizado = pedido.finalizado; pedido.state.statusProducao = pedido.statusProducao; if(estAnt.lancadoClientes) pedido.state.lancadoClientes = estAnt.lancadoClientes; if(estAnt.vendasRegistradas) pedido.state.vendasRegistradas = true; }
-    historico[indiceExistente] = pedido;
-  } else{ pedido.finalizado = false; historico.unshift(pedido); }
+  /* campos de fluxo (status, finalizado, lançado em Clientes) vêm sempre da versão mais nova */
+  CAMPOS_DE_FLUXO.forEach(function(k){ if(fonte[k] !== undefined) pedido.state[k] = fonte[k]; });
+  pedido.finalizado = !!pedido.state.finalizado;
+  pedido.statusProducao = pedido.state.statusProducao || 'nenhum';
+  var agora = new Date().toISOString();
+  pedido.state.editadoEm = agora; pedido.state.editadoPor = MEU_ID; versaoBase = agora;
+
+  if(novoPedido){ historico.unshift(pedido); }
+  else{ historico[historico.findIndex(function(p){ return p.id === pedido.id; })] = pedido; }
+  pedidoAbertoId = pedido.id;
   salvarHistoricoLocal();
   renderizarHistorico();
   renderizarFinalizados();
@@ -1433,17 +1560,20 @@ function salvarPedidoAutomaticamente(){
     data: pedido.data, tipo: pedido.tipo, total: pedido.total,
     falta: pedido.falta, pgto: pedido.pgto, state: pedido.state
   };
-  salvarPedidoNaNuvem(pedidoParaNuvem).then(function(){
-    var msg = document.getElementById('auto-saved-msg');
+  var msg = document.getElementById('auto-saved-msg');
+  try{
+    var r = await salvarPedidoNaNuvem(pedidoParaNuvem);
+    if(r === null) throw new Error('nuvem não confirmou');
+    idsNuvem[pedido.id] = true;
     if(msg){ msg.textContent = '✅ Salvo na nuvem!'; setTimeout(function(){ msg.textContent = ''; }, 3000); }
-  }).catch(function(e){
+    if(novoPedido) await verificarNumeroUnico(pedido);
+  }catch(e){
     console.error('Erro ao salvar na nuvem:', e);
-    var msg = document.getElementById('auto-saved-msg');
     if(msg){ msg.textContent = '⚠️ Salvo localmente'; setTimeout(function(){ msg.textContent = ''; }, 3000); }
-  });
+  }
 }
 
-function editarPedido(id){ var p = historico.find(function(p){ return p.id === id; }); if(!p) return; restaurarEstado(p.state); irParaAba('ped'); }
+function editarPedido(id){ var p = historico.find(function(p){ return p.id === id; }); if(!p) return; restaurarEstado(p.state); pedidoAbertoId = p.id; irParaAba('ped'); }
 async function apagarPedido(id){
   if(!confirm('Apagar este pedido?')) return;
   historico = historico.filter(function(p){ return p.id !== id; });
@@ -1522,7 +1652,7 @@ function imprimirTermica(){
 function imprimirPedido(id, termica){
   var p = historico.find(function(p){ return p.id === id; }); if(!p) return;
   var origem = abaAtualDoApp();
-  restaurarEstado(p.state);
+  restaurarEstado(p.state); pedidoAbertoId = p.id;
   irParaAba('prev');                       // monta a folha (a impressão só leva a comanda)
   var voltar = function(){ window.removeEventListener('afterprint', voltar); irParaAba(origem); };
   window.addEventListener('afterprint', voltar);
@@ -1639,10 +1769,8 @@ function marcarStatusProducao(id, novoStatus){
   p.state.statusProducao = p.statusProducao;
   salvarHistoricoLocal();
   renderizarHistorico();
-  supabaseFetch('/rest/v1/pedidos?id=eq.' + p.id, {
-    method: 'PATCH',
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-    body: JSON.stringify({ state: p.state })
+  atualizarEstadoNaNuvem(p, { statusProducao: p.statusProducao }).then(function(st){
+    aplicarEstadoDaNuvem(p, st); atualizarTelasDosPedidos();      // se outra pessoa mexeu antes, a tela já fica em dia
   }).catch(function(){});
 }
 
@@ -1656,10 +1784,8 @@ function marcarPedidoFinalizado(id, valor){
   renderizarHistorico();
   renderizarFinalizados();
   if(valor) enviarFinalizadoParaConferencia(p); else atualizarContadorConferir();
-  supabaseFetch('/rest/v1/pedidos?id=eq.' + p.id, {
-    method: 'PATCH',
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-    body: JSON.stringify({ state: p.state })
+  atualizarEstadoNaNuvem(p, { finalizado: valor }).then(function(st){
+    aplicarEstadoDaNuvem(p, st); atualizarTelasDosPedidos();
   }).catch(function(){});
 }
 
@@ -1720,7 +1846,7 @@ function limparHistorico(){ if(!confirm('Limpar todo o histórico?')) return; hi
 ===================================================================== */
 function resetarComanda(){
   if(!confirm('Limpar toda a comanda e começar novo pedido?')) return;
-  itensPedido = []; trocoOpcao = '';
+  itensPedido = []; trocoOpcao = ''; pedidoAbertoId = null; versaoBase = '';
   ['cnome', 'ctel', 'vai-cartao', 'id-cartao', 'remetente', 'presenteado',
    'hor-ini', 'hor-fim', 'taxa', 'taxa-rapida', 'desc', 'pago', 'troco-val',
    'e-recebe', 'e-wpp', 'e-end', 'e-bairro', 'e-comp', 'e-obs', 'obs']
@@ -2254,11 +2380,8 @@ function atualizarContadorConferir(){
 
 function salvarEstadoDoPedidoNaNuvem(p){
   salvarHistoricoLocal();
-  supabaseFetch('/rest/v1/pedidos?id=eq.' + p.id, {
-    method: 'PATCH',
-    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-    body: JSON.stringify({ state: p.state })
-  }).catch(function(){});
+  var campos = {}; CAMPOS_DE_FLUXO.forEach(function(k){ if(p.state && p.state[k] !== undefined) campos[k] = p.state[k]; });
+  atualizarEstadoNaNuvem(p, campos).catch(function(){});
 }
 
 function enviarFinalizadoParaConferencia(p){
@@ -2359,9 +2482,8 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
   try{
     var pedidos = await carregarPedidosDaNuvem();
     if(pedidos && pedidos.length){
-      historico = pedidos.map(function(p){
-        return { id: p.id, num: p.num, cliente: p.cliente, data: p.data, tipo: p.tipo, total: p.total, falta: p.falta, pgto: p.pgto, state: p.state || {}, finalizado: !!(p.state && p.state.finalizado), statusProducao: (p.state && p.state.statusProducao) || 'nenhum' };
-      });
+      historico = pedidos.map(mapearPedidoNuvem);
+      idsNuvem = {}; pedidos.forEach(function(p){ idsNuvem[p.id] = true; });
     }
     renderizarHistorico();
     renderizarFinalizados();
