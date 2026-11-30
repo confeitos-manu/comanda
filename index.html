@@ -151,11 +151,14 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .subcampo{font-size:11.5px;padding:5px 7px;width:100%}
 .adicionais-bloco{padding-left:58px;margin-bottom:10px}
 .flores-bloco{padding-left:58px;margin-bottom:8px}
-.flor-form,.emb-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px;margin:4px 0 8px;display:grid;gap:6px;align-items:end;max-width:640px}
-.flor-form{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 118px auto}
-.emb-form{grid-template-columns:minmax(0,1fr) auto}
-.lista-sob-botao{margin:0 0 8px;max-width:640px}
-.btn-flor{font-size:11px;padding:4px 10px;margin:2px 0 6px;background:#fff;border:1.5px dashed var(--green);color:var(--green);border-radius:8px;cursor:pointer;font-weight:700}
+.irow-cores{align-items:start}
+.flor-form,.emb-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px;margin:0 0 6px;display:grid;gap:5px;align-items:center}
+.flor-form{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr)}
+.flor-form-bt{grid-column:1 / -1;display:flex;gap:5px;align-items:center}
+.flor-form-bt select{flex:1}
+.emb-form{grid-template-columns:minmax(0,1fr) auto auto}
+.irow-cores .adicional-row{margin-bottom:4px}
+.btn-flor{font-size:11px;padding:6px 10px;margin:0 0 6px;width:100%;text-align:left;background:#fff;border:1.5px dashed var(--green);color:var(--green);border-radius:8px;cursor:pointer;font-weight:700}
 .btn-flor:hover{background:#f1faf4}
 .adicional-row{
   display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);
@@ -831,27 +834,34 @@ function marcado(opcao, valorAtual){ return valorAtual === opcao ? '[X]' : '[ ]'
 function totalAdicionaisDoItem(item){ return (item.adicionais || []).reduce(function(s, ad){ return s + (ad.valor || 0); }, 0); }
 function descricaoAdicional(ad){ return (ad.qtd && ad.qtd > 1 ? ad.qtd + 'x ' : '') + ad.nome; }
 /* ---- Flores e cores do item: uma linha por flor (qtd + flor + cor + tipo) ---- */
+/* ---- Cor (flores) e Cor da embalagem: listas montadas pelos botões "+ adicionar cor" ---- */
 function migrarFloresDoItem(it){
-  if(Array.isArray(it.flores)) return;
-  it.flores = [];
-  if(it.tipoFlor || it.corFlor) it.flores.push({ q: 1, nome: '', cor: it.corFlor || '', tipo: it.tipoFlor || '' });  // pedidos antigos
+  if(!Array.isArray(it.flores)) it.flores = [];
+  if(!it.flores.length && it.corFlor) it.flores.push({ q: 1, nome: '', cor: it.corFlor, tipo: it.tipoFlor || '' });   // pedidos antigos
+}
+function migrarEmbalagensDoItem(it){
+  if(!Array.isArray(it.embalagens)) it.embalagens = [];
+  if(!it.embalagens.length && it.corEmbal) it.embalagens.push(it.corEmbal);                                            // pedidos antigos
 }
 function textoFlor(f, natural){
-  var t = [(f.q > 0 ? f.q : 1), (f.nome || '').trim(), (f.cor || '').trim()].filter(function(x){ return x !== ''; }).join(' ');
   if(!(f.nome || f.cor)) return '';
+  var t = [(f.q > 0 ? f.q : 1), (f.nome || '').trim(), (f.cor || '').trim()].filter(function(x){ return x !== ''; }).join(' ');
   if(f.tipo === 'natural') t += natural ? ' natural' : ' (natural)';
   else if(f.tipo === 'cetim') t += natural ? ' de cetim' : ' (cetim)';
   return t;
 }
-function linhasFlores(item){ migrarFloresDoItem(item); return item.flores.map(function(f){ return textoFlor(f, false); }).filter(Boolean); }
-function sincronizarFloresLegado(it){      // mantém os campos antigos preenchidos (compatibilidade)
-  it.corFlor = linhasFlores(it).join(', ');
-  it.tipoFlor = '';
+function linhasFlores(item, modo){
+  migrarFloresDoItem(item);
+  var out = [];
+  item.flores.forEach(function(f){ var t = textoFlor(f, false); if(t) out.push(t); });
+  if(!out.length){                                    // sem cores: mostra só o tipo escolhido
+    if(modo === 'tm') { if(item.tipoFlor === 'natural') out.push('Flor natural'); else if(item.tipoFlor === 'cetim') out.push('Flor cetim'); }
+    else { if(item.tipoFlor === 'natural') out.push('🌸 Natural'); else if(item.tipoFlor === 'cetim') out.push('🎀 Cetim'); }
+  }
+  return out;
 }
-function migrarEmbalagensDoItem(it){
-  if(Array.isArray(it.embalagens)) return;
-  it.embalagens = it.corEmbal ? [it.corEmbal] : [];                 // pedidos antigos
-}
+function embalagemTexto(item){ migrarEmbalagensDoItem(item); return item.embalagens.join(' + '); }
+function sincronizarFloresLegado(it){ it.corFlor = it.flores.map(function(f){ return textoFlor(f, false); }).filter(Boolean).join(', '); }
 function sincronizarEmbalagemLegado(it){ it.corEmbal = it.embalagens.join(' + '); }
 var formFlorAberto = -1, formEmbAberto = -1;
 function abrirFormFlor(i){ formFlorAberto = i; formEmbAberto = -1; renderizarItens(); var n = document.getElementById('fl-nome-' + i); if(n) n.focus(); }
@@ -892,9 +902,11 @@ function removerFlorDoItem(i, j){
 function descreverItemNatural(item){
   var desc = item.n;
   migrarFloresDoItem(item);
-  var fl = item.flores.map(function(f){ return textoFlor(f, true).toLowerCase(); }).filter(Boolean);
-  if(fl.length) desc += ' com ' + fl.join(', ');
-  if(item.corEmbal) desc += ' (embalagem ' + item.corEmbal.toLowerCase() + ')';
+  var pecas = item.flores.map(function(f){ return textoFlor(f, true).toLowerCase(); }).filter(Boolean);
+  if(!pecas.length){ if(item.tipoFlor === 'natural') pecas.push('flor natural'); else if(item.tipoFlor === 'cetim') pecas.push('flor de cetim'); }
+  if(pecas.length) desc += ' com ' + pecas.join(', ');
+  var emb = embalagemTexto(item);
+  if(emb) desc += ' (embalagem ' + emb.toLowerCase() + ')';
   return desc;
 }
 function horarioTexto(){
@@ -1016,46 +1028,57 @@ function renderizarItens(){
       + '<button class="dbtn" onclick="removerItem(' + i + ')">×</button>';
     container.appendChild(linha);
 
-    // Flores e cores + embalagem: botão em cima, a lista vai crescendo logo abaixo dele
+    // Linha ao lado do nome: Tipo (lista) | Cor (botão + lista) | Cor da embalagem (botão + lista)
     migrarFloresDoItem(item); migrarEmbalagensDoItem(item);
     var extra = document.createElement('div');
-    extra.className = 'flores-bloco';
-    var h = '';
-    // — flores —
+    extra.className = 'irow-extra irow-cores';
+    var tipoFlorAtual = item.tipoFlor || '';
+    var tipoPadrao = item.flores.length ? item.flores[item.flores.length - 1].tipo : tipoFlorAtual;
+    var colFlor = '';
     if(formFlorAberto === i){
-      var ultTipo = item.flores.length ? item.flores[item.flores.length - 1].tipo : 'natural';
-      h += '<div class="flor-form" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmarFlor(' + i + ');}">'
-        + '<div><label class="subcampo-lbl">Qtd</label><input type="number" min="1" class="subcampo" id="fl-q-' + i + '" value="1"/></div>'
-        + '<div><label class="subcampo-lbl">Flor</label><input type="text" class="subcampo" id="fl-nome-' + i + '" list="flores-sug" autocomplete="off" placeholder="Ex: rosa, borboleta"/></div>'
-        + '<div><label class="subcampo-lbl">Cor</label><input type="text" class="subcampo" id="fl-cor-' + i + '" list="cores-sug" autocomplete="off" placeholder="Ex: vermelha"/></div>'
-        + '<div><label class="subcampo-lbl">Tipo</label><select class="subcampo" id="fl-tipo-' + i + '">'
-          + '<option value="natural"' + (ultTipo === 'natural' ? ' selected' : '') + '>🌸 Natural</option>'
-          + '<option value="cetim"' + (ultTipo === 'cetim' ? ' selected' : '') + '>🎀 Cetim</option>'
-          + '<option value=""' + (ultTipo === '' && item.flores.length ? ' selected' : '') + '>✨ Outro</option></select></div>'
-        + '<div style="display:flex;gap:5px"><button class="btn btnp" style="padding:6px 10px;font-size:11px" onclick="confirmarFlor(' + i + ')">OK</button><button class="btn" style="padding:6px 10px;font-size:11px" onclick="fecharFormFlor()">✕</button></div>'
+      colFlor += '<div class="flor-form" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmarFlor(' + i + ');}">'
+        + '<input type="number" min="1" class="subcampo" id="fl-q-' + i + '" value="1" title="Quantidade"/>'
+        + '<input type="text" class="subcampo" id="fl-nome-' + i + '" list="flores-sug" autocomplete="off" placeholder="Flor (rosa...)"/>'
+        + '<input type="text" class="subcampo" id="fl-cor-' + i + '" list="cores-sug" autocomplete="off" placeholder="Cor (vermelha...)"/>'
+        + '<div class="flor-form-bt"><select class="subcampo" id="fl-tipo-' + i + '">'
+          + '<option value="natural"' + (tipoPadrao === 'natural' ? ' selected' : '') + '>🌸 Natural</option>'
+          + '<option value="cetim"' + (tipoPadrao === 'cetim' ? ' selected' : '') + '>🎀 Cetim</option>'
+          + '<option value=""' + (tipoPadrao === '' ? ' selected' : '') + '>🚫 Sem flor</option></select>'
+          + '<button class="btn btnp" style="padding:5px 10px;font-size:11px" onclick="confirmarFlor(' + i + ')">OK</button>'
+          + '<button class="btn" style="padding:5px 10px;font-size:11px" onclick="fecharFormFlor()">✕</button></div>'
       + '</div>';
     }else{
-      h += '<button class="btn-flor" onclick="abrirFormFlor(' + i + ')">🌸 + adicionar flor e cor</button>';
+      colFlor += '<button class="btn-flor" onclick="abrirFormFlor(' + i + ')">🌸 + adicionar cor</button>';
     }
-    h += '<div class="lista-sob-botao">' + item.flores.map(function(f, j){
+    colFlor += item.flores.map(function(f, j){
       var t = textoFlor(f, false); if(!t) return '';
       return '<div class="adicional-row"><span>↳ ' + escapeHTML(t) + '</span>'
         + '<button class="dbtn" style="width:20px;height:20px;font-size:13px" onclick="removerFlorDoItem(' + i + ',' + j + ')">×</button></div>';
-    }).join('') + '</div>';
-    // — embalagem —
+    }).join('');
+    var colEmb = '';
     if(formEmbAberto === i){
-      h += '<div class="emb-form" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmarEmb(' + i + ');}">'
-        + '<div><label class="subcampo-lbl">Embalagem</label><input type="text" class="subcampo" id="emb-nome-' + i + '" autocomplete="off" placeholder="Ex: papel rosa, celofane"/></div>'
-        + '<div style="display:flex;gap:5px"><button class="btn btnp" style="padding:6px 10px;font-size:11px" onclick="confirmarEmb(' + i + ')">OK</button><button class="btn" style="padding:6px 10px;font-size:11px" onclick="fecharFormEmb()">✕</button></div>'
+      colEmb += '<div class="emb-form" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmarEmb(' + i + ');}">'
+        + '<input type="text" class="subcampo" id="emb-nome-' + i + '" autocomplete="off" placeholder="Ex: rosa, celofane"/>'
+        + '<button class="btn btnp" style="padding:5px 10px;font-size:11px" onclick="confirmarEmb(' + i + ')">OK</button>'
+        + '<button class="btn" style="padding:5px 10px;font-size:11px" onclick="fecharFormEmb()">✕</button>'
       + '</div>';
     }else{
-      h += '<button class="btn-flor" onclick="abrirFormEmb(' + i + ')">🎁 + adicionar embalagem</button>';
+      colEmb += '<button class="btn-flor" onclick="abrirFormEmb(' + i + ')">🎁 + adicionar cor da embalagem</button>';
     }
-    h += '<div class="lista-sob-botao">' + item.embalagens.map(function(e, j){
-      return '<div class="adicional-row"><span>↳ Emb: ' + escapeHTML(e) + '</span>'
+    colEmb += item.embalagens.map(function(e, j){
+      return '<div class="adicional-row"><span>↳ ' + escapeHTML(e) + '</span>'
         + '<button class="dbtn" style="width:20px;height:20px;font-size:13px" onclick="removerEmbalagemDoItem(' + i + ',' + j + ')">×</button></div>';
-    }).join('') + '</div>';
-    extra.innerHTML = h;
+    }).join('');
+    extra.innerHTML =
+      '<div></div>'
+      + '<div><label class="subcampo-lbl">Tipo</label><select class="subcampo" onchange="itensPedido[' + i + '].tipoFlor=this.value">'
+        + '<option value=""' + (tipoFlorAtual === '' ? ' selected' : '') + '>🚫 Sem flor</option>'
+        + '<option value="natural"' + (tipoFlorAtual === 'natural' ? ' selected' : '') + '>🌸 Natural</option>'
+        + '<option value="cetim"' + (tipoFlorAtual === 'cetim' ? ' selected' : '') + '>🎀 Cetim</option>'
+      + '</select></div>'
+      + '<div><label class="subcampo-lbl">Cor</label>' + colFlor + '</div>'
+      + '<div><label class="subcampo-lbl">Cor da embalagem</label>' + colEmb + '</div>'
+      + '<div></div>';
     container.appendChild(extra);
 
     // Adicionais embutidos NESTE item (ex: Ferreros dentro do buquê) — diferente de um item separado
@@ -1810,8 +1833,8 @@ function montarFolhaDaComanda(){
     var item = itensPedido[i] || null;
     var corLinha = '';
     if(item){
-      corLinha = linhasFlores(item).map(function(l){ return escapeHTML(l); }).join('<br>');
-      if(item.corEmbal) corLinha += (corLinha ? '<br>' : '') + 'Emb: ' + escapeHTML(item.corEmbal);
+      corLinha = linhasFlores(item, 'a4').map(function(l){ return escapeHTML(l); }).join('<br>');
+      if(embalagemTexto(item)) corLinha += (corLinha ? '<br>' : '') + 'Emb: ' + escapeHTML(embalagemTexto(item));
     }
     linhasHtml += '<tr>'
       + '<td style="width:55%">' + (item ? (item.q > 1 ? '<b>' + item.q + 'x</b> ' : '') + (item.cod ? '<b>#' + escapeHTML(item.cod) + '</b> ' : '') + escapeHTML(item.n)
@@ -1981,8 +2004,8 @@ function montarFolhaDaComanda(){
     + (valorCampo('ctel') ? '<div><b>FONE:</b> ' + T(valorCampo('ctel')) + '</div>' : '')
     + '<hr class="tm-sep">';
   itensPedido.forEach(function(item){
-    var subLinhas = linhasFlores(item);
-    if(item.corEmbal) subLinhas.push('Emb: ' + item.corEmbal);
+    var subLinhas = linhasFlores(item, 'tm');
+    if(embalagemTexto(item)) subLinhas.push('Emb: ' + embalagemTexto(item));
     tHtml += '<div class="tm-it tm-lin"><span>' + (item.q > 1 ? item.q + 'x ' : '') + (item.cod ? '#' + T(item.cod) + ' ' : '') + T(item.n) + '</span>'
       + '<span>' + ((item.u > 0 || totalAdicionaisDoItem(item) > 0) ? formatarValor(item.q * item.u + totalAdicionaisDoItem(item)) : '') + '</span></div>';
     subLinhas.forEach(function(l){ tHtml += '<div class="tm-sub">' + T(l) + '</div>'; });
