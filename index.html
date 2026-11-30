@@ -578,7 +578,7 @@ async function obterProximoNumeroDaNuvem(){
       <span>Foto</span><span>Produto</span><span>Flores</span><span>Cor dos detalhes</span><span>Cor da embalagem</span><span>Qtd</span><span>Unit. R$</span><span>Total</span><span></span>
     </div>
     <div id="lista"></div>
-    <div class="quick-add-manual">
+    <div class="quick-add-manual" onkeydown="enterSequencia(event,['rapido-nome','rapido-qtd','rapido-preco'],adicionarItemManualRapido)">
       <div style="flex:2;min-width:150px"><label class="fl">Produto (adicionar manual)</label><input id="rapido-nome" type="text" placeholder="Nome do produto"/></div>
       <div style="width:64px"><label class="fl">Qtd</label><input id="rapido-qtd" type="number" value="1" min="1"/></div>
       <div style="width:96px"><label class="fl">Valor unit. (R$)</label><input id="rapido-preco" type="number" value="0" min="0" step="0.01"/></div>
@@ -780,7 +780,7 @@ async function obterProximoNumeroDaNuvem(){
     </div>
     <div class="modal-manual">
       <div class="ft" style="margin-bottom:9px">Ou adicionar manualmente:</div>
-      <div class="modal-manual-row">
+      <div class="modal-manual-row" onkeydown="enterSequencia(event,['manual-nome','manual-qtd','manual-preco'],adicionarItemManual)">
         <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Produto</label><input type="text" id="manual-nome" placeholder="Nome do produto"/></div>
         <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Qtd</label><input type="number" id="manual-qtd" value="1" min="1"/></div>
         <div><label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Valor unitário (R$)</label><input type="number" id="manual-preco" value="0" min="0" step="0.01"/></div>
@@ -900,6 +900,21 @@ function focarCampo(id){ var n = document.getElementById(id); if(n) n.focus(); }
 function abrirFormFlor(i){ fecharFormularios(); formFlorAberto = i; renderizarItens(); focarCampo('fl-nome-' + i); }
 function abrirFormEnf(i){ fecharFormularios(); formEnfAberto = i; renderizarItens(); focarCampo('en-nome-' + i); }
 function abrirFormEmb(i){ fecharFormularios(); formEmbAberto = i; renderizarItens(); focarCampo('emb-nome-' + i); }
+function enterSequencia(ev, ids, confirmar){
+  if(ev.key !== 'Enter' || ev.target.tagName === 'BUTTON') return;
+  ev.preventDefault();
+  var pos = ids.indexOf(ev.target.id);
+  if(pos >= 0 && pos < ids.length - 1){ var n = document.getElementById(ids[pos + 1]); n.focus(); if(n.select) n.select(); }
+  else confirmar();
+}
+function enterProximoCampo(ev, confirmar, i){
+  if(ev.key !== 'Enter' || ev.target.tagName === 'BUTTON') return;
+  ev.preventDefault();
+  var campos = Array.prototype.filter.call(ev.currentTarget.querySelectorAll('select,input'), function(n){ return !n.disabled; });
+  var pos = campos.indexOf(ev.target);
+  if(pos >= 0 && pos < campos.length - 1){ campos[pos + 1].focus(); if(campos[pos + 1].select) campos[pos + 1].select(); }
+  else window[confirmar](i);                         // último campo: confirma e já abre o próximo para preencher
+}
 function fecharFormLista(){ fecharFormularios(); renderizarItens(); }
 function lerLinhaForm(prefixo, i){
   var v = function(c){ return ((document.getElementById(prefixo + '-' + c + '-' + i) || {}).value || '').trim(); };
@@ -1081,7 +1096,7 @@ function renderizarItens(){
     };
     var enter = function(fn){ return 'onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + fn + '(' + i + ');}"'; };
     var formLinha = function(pre, placeholderItem, comTipo, tipoPadrao, confirmar){
-      return '<div class="flor-form" ' + enter(confirmar) + '>'
+      return '<div class="flor-form" onkeydown="enterProximoCampo(event,\'' + confirmar + '\',' + i + ')">'
         + (comTipo ? '<select class="subcampo flor-tipo" id="' + pre + '-tipo-' + i + '" onchange="aoMudarTipoFlor(\'' + pre + '\',' + i + ')">'
             + '<option value="sem">🚫 Sem flores</option>'
             + '<option value="natural"' + (tipoPadrao !== 'cetim' ? ' selected' : '') + '>🌸 Natural</option>'
