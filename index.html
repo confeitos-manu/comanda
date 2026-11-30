@@ -180,6 +180,10 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .obs-loja label span{font-weight:500;font-size:11px;color:#9a6a1c}
 .obs-loja textarea{background:#fff;border:1.5px solid #e8b94a;min-height:84px;font-size:14px;margin:0}
 .obs-loja textarea:focus{border-color:#c98a10;box-shadow:0 0 0 3px rgba(232,185,74,.3)}
+.obs-ideias{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
+.obs-ideias span{font-size:11px;color:#9a6a1c;margin-right:2px}
+.obs-ideias button{border:1px solid #e8b94a;background:#fff;color:#7a4b00;border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.obs-ideias button:hover{background:#ffeab8}
 .quick-add-manual{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px;padding:10px;background:#faf6f3;border-radius:9px}
 .adicional-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px;margin-bottom:8px;display:grid;grid-template-columns:1fr 56px 90px 80px auto;gap:6px;align-items:end;max-width:560px}
 
@@ -592,7 +596,19 @@ async function obterProximoNumeroDaNuvem(){
     <button class="btn" style="margin-top:9px" onclick="abrirModalCatalogo()">📦 Escolher do catálogo</button>
     <div class="obs-loja">
       <label for="obs">📝 OBS. para a loja <span>— o que a produção precisa saber deste pedido</span></label>
-      <textarea id="obs" placeholder="Ex: Não tem bombom suficiente, substituir por..." oninput="sincronizarObsRetirada('obs')"></textarea>
+      <textarea id="obs" placeholder="Ex: Cartão com a mensagem “Feliz aniversário, Ana!”" oninput="sincronizarObsRetirada('obs')"></textarea>
+      <div class="obs-ideias"><span>Ideias (clique para adicionar):</span>
+        <button type="button" onclick="addObsIdeia('É presente: não colocar preço/nota na sacola.')">🎁 É presente</button>
+        <button type="button" onclick="addObsIdeia('Surpresa: não avisar o(a) presenteado(a).')">🤫 Surpresa</button>
+        <button type="button" onclick="addObsIdeia('Enviar foto para o cliente antes de entregar.')">📸 Enviar foto antes</button>
+        <button type="button" onclick="addObsIdeia('Se faltar algum item, trocar por similar.')">🔄 Trocar se faltar</button>
+        <button type="button" onclick="addObsIdeia('Laço/fita na cor: ')">🎀 Cor do laço</button>
+        <button type="button" onclick="addObsIdeia('Cliente tem restrição/alergia a: ')">⚠️ Restrição/alergia</button>
+        <button type="button" onclick="addObsIdeia('Horário combinado com o cliente: ')">⏰ Horário combinado</button>
+        <button type="button" onclick="addObsIdeia('Fotos impressas: ')">🖼️ Fotos impressas</button>
+        <button type="button" onclick="addObsIdeia('Gravar vídeo da entrega.')">🎥 Gravar vídeo da entrega</button>
+        <button type="button" onclick="addObsIdeia('Substituir bombons por: ')">🍫 Substituir bombons por...</button>
+      </div>
     </div>
   </div>
   <div class="acts">
@@ -905,6 +921,17 @@ function focarCampo(id){ var n = document.getElementById(id); if(n) n.focus(); }
 function abrirFormFlor(i){ fecharFormularios(); formFlorAberto = i; renderizarItens(); focarCampo('fl-nome-' + i); }
 function abrirFormEnf(i){ fecharFormularios(); formEnfAberto = i; renderizarItens(); focarCampo('en-nome-' + i); }
 function abrirFormEmb(i){ fecharFormularios(); formEmbAberto = i; renderizarItens(); focarCampo('emb-nome-' + i); }
+function addObsIdeia(txt){
+  var t = document.getElementById('obs'); if(!t) return;
+  var atual = t.value.replace(/\s+$/, '');
+  t.value = atual ? atual + '\n' + txt : txt;
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+  t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+}
+(function(){
+  var exemplos = ['Ex: Cartão com a mensagem “Feliz aniversário, Ana!”', 'Ex: É presente — não colocar preço na sacola', 'Ex: Laço dourado e embalagem sem etiqueta', 'Ex: Entregar só depois das 15h, cliente avisa', 'Ex: Se faltar bombom, trocar por similar', 'Ex: Enviar foto pelo WhatsApp antes de sair'], n = 0;
+  setInterval(function(){ var t = document.getElementById('obs'); if(t && !t.value){ n = (n + 1) % exemplos.length; t.placeholder = exemplos[n]; } }, 4000);
+})();
 function enterSequencia(ev, ids, confirmar){
   if(ev.key !== 'Enter' || ev.target.tagName === 'BUTTON') return;
   ev.preventDefault();
@@ -2570,3 +2597,5 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
 <div id="termica"></div>
 </body>
 </html>
+
+   
