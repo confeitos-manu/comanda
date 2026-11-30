@@ -175,15 +175,15 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
   display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);
   padding:4px 8px;background:#faf6f3;border-radius:6px;margin-bottom:4px;max-width:420px;
 }
-.obs-loja{margin-top:14px;padding:11px 12px 12px;background:#fff6e0;border:2px solid #e8b94a;border-radius:10px}
-.obs-loja label{display:block;font-size:13px;font-weight:800;color:#7a4b00;margin-bottom:6px;letter-spacing:.2px}
-.obs-loja label span{font-weight:500;font-size:11px;color:#9a6a1c}
-.obs-loja textarea{background:#fff;border:1.5px solid #e8b94a;min-height:84px;font-size:14px;margin:0}
-.obs-loja textarea:focus{border-color:#c98a10;box-shadow:0 0 0 3px rgba(232,185,74,.3)}
+.obs-loja{margin-top:14px;padding:0}
+.obs-loja label{display:block;font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}
+.obs-loja label span{font-weight:400;font-size:11px;color:var(--muted)}
+.obs-loja textarea{min-height:84px;font-size:14px;margin:0}
+.obs-loja textarea::placeholder{color:#c9bdb6;opacity:1}
 .obs-ideias{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
-.obs-ideias span{font-size:11px;color:#9a6a1c;margin-right:2px}
-.obs-ideias button{border:1px solid #e8b94a;background:#fff;color:#7a4b00;border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
-.obs-ideias button:hover{background:#ffeab8}
+.obs-ideias span{font-size:11px;color:var(--muted);margin-right:2px}
+.obs-ideias button{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.obs-ideias button:hover{background:#faf1ee;border-color:var(--rose)}
 .quick-add-manual{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px;padding:10px;background:#faf6f3;border-radius:9px}
 .adicional-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px;margin-bottom:8px;display:grid;grid-template-columns:1fr 56px 90px 80px auto;gap:6px;align-items:end;max-width:560px}
 
@@ -598,7 +598,7 @@ async function obterProximoNumeroDaNuvem(){
       <label for="obs">📝 OBS. para a loja <span>— o que a produção precisa saber deste pedido</span></label>
       <textarea id="obs" placeholder="Ex: Cartão com a mensagem “Feliz aniversário, Ana!”" oninput="sincronizarObsRetirada('obs')"></textarea>
       <div class="obs-ideias"><span>Ideias (clique para adicionar):</span>
-        <button type="button" onclick="addObsIdeia('É presente: não colocar preço/nota na sacola.')">🎁 É presente</button>
+        <button type="button" onclick="addObsIdeia('Colocar em sacola para esconder.')">🛍️ Colocar em sacola para esconder</button>
         <button type="button" onclick="addObsIdeia('Surpresa: não avisar o(a) presenteado(a).')">🤫 Surpresa</button>
         <button type="button" onclick="addObsIdeia('Enviar foto para o cliente antes de entregar.')">📸 Enviar foto antes</button>
         <button type="button" onclick="addObsIdeia('Se faltar algum item, trocar por similar.')">🔄 Trocar se faltar</button>
@@ -2597,5 +2597,3 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
 <div id="termica"></div>
 </body>
 </html>
-
-   
