@@ -151,10 +151,10 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .subcampo{font-size:11.5px;padding:5px 7px;width:100%}
 .adicionais-bloco{padding-left:58px;margin-bottom:10px}
 .flores-bloco{padding-left:58px;margin-bottom:8px}
-.flor-cab,.flor-row{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 120px 26px;gap:6px;align-items:center;max-width:720px}
-.flor-cab{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:3px}
-.flor-row{margin-bottom:5px}
-.emb-row{max-width:720px;display:grid;grid-template-columns:minmax(0,1fr);margin:2px 0 8px}
+.flor-form,.emb-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px;margin:4px 0 8px;display:grid;gap:6px;align-items:end;max-width:640px}
+.flor-form{grid-template-columns:56px minmax(0,1fr) minmax(0,1fr) 118px auto}
+.emb-form{grid-template-columns:minmax(0,1fr) auto}
+.lista-sob-botao{margin:0 0 8px;max-width:640px}
 .btn-flor{font-size:11px;padding:4px 10px;margin:2px 0 6px;background:#fff;border:1.5px dashed var(--green);color:var(--green);border-radius:8px;cursor:pointer;font-weight:700}
 .btn-flor:hover{background:#f1faf4}
 .adicional-row{
@@ -848,18 +848,42 @@ function sincronizarFloresLegado(it){      // mantém os campos antigos preenchi
   it.corFlor = linhasFlores(it).join(', ');
   it.tipoFlor = '';
 }
+function migrarEmbalagensDoItem(it){
+  if(Array.isArray(it.embalagens)) return;
+  it.embalagens = it.corEmbal ? [it.corEmbal] : [];                 // pedidos antigos
+}
+function sincronizarEmbalagemLegado(it){ it.corEmbal = it.embalagens.join(' + '); }
+var formFlorAberto = -1, formEmbAberto = -1;
+function abrirFormFlor(i){ formFlorAberto = i; formEmbAberto = -1; renderizarItens(); var n = document.getElementById('fl-nome-' + i); if(n) n.focus(); }
+function fecharFormFlor(){ formFlorAberto = -1; renderizarItens(); }
+function confirmarFlor(i){
+  var it = itensPedido[i]; migrarFloresDoItem(it);
+  var nome = (document.getElementById('fl-nome-' + i) || {}).value || '', cor = (document.getElementById('fl-cor-' + i) || {}).value || '';
+  if(!nome.trim() && !cor.trim()){ var n = document.getElementById('fl-nome-' + i); if(n) n.focus(); return; }
+  var q = parseInt((document.getElementById('fl-q-' + i) || {}).value) || 1, tipo = (document.getElementById('fl-tipo-' + i) || {}).value || '';
+  it.flores.push({ q: q, nome: nome.trim(), cor: cor.trim(), tipo: tipo });
+  sincronizarFloresLegado(it);
+  formFlorAberto = i; renderizarItens();                              // continua aberto para a próxima flor
+  var n2 = document.getElementById('fl-nome-' + i); if(n2) n2.focus();
+}
+function abrirFormEmb(i){ formEmbAberto = i; formFlorAberto = -1; renderizarItens(); var n = document.getElementById('emb-nome-' + i); if(n) n.focus(); }
+function fecharFormEmb(){ formEmbAberto = -1; renderizarItens(); }
+function confirmarEmb(i){
+  var it = itensPedido[i]; migrarEmbalagensDoItem(it);
+  var el = document.getElementById('emb-nome-' + i), v = el ? el.value.trim() : '';
+  if(!v){ if(el) el.focus(); return; }
+  it.embalagens.push(v); sincronizarEmbalagemLegado(it);
+  formEmbAberto = i; renderizarItens();
+  var n2 = document.getElementById('emb-nome-' + i); if(n2) n2.focus();
+}
+function removerEmbalagemDoItem(i, j){
+  var it = itensPedido[i]; migrarEmbalagensDoItem(it);
+  it.embalagens.splice(j, 1); sincronizarEmbalagemLegado(it); renderizarItens();
+}
 function alterarFlor(i, j, campo, valor){
   var it = itensPedido[i]; migrarFloresDoItem(it);
   it.flores[j][campo] = campo === 'q' ? (parseInt(valor) || 1) : valor;
   sincronizarFloresLegado(it);
-}
-function adicionarFlorAoItem(i){
-  var it = itensPedido[i]; migrarFloresDoItem(it);
-  var ult = it.flores.length ? it.flores[it.flores.length - 1] : null;
-  it.flores.push({ q: 1, nome: '', cor: '', tipo: ult ? ult.tipo : 'natural' });
-  renderizarItens();
-  var campos = document.querySelectorAll('#lista [data-flor-nome="' + i + '"]');
-  if(campos.length) campos[campos.length - 1].focus();
 }
 function removerFlorDoItem(i, j){
   var it = itensPedido[i]; migrarFloresDoItem(it);
@@ -962,7 +986,7 @@ function adicionarItemManualRapido(){
   if(!nome){ document.getElementById('rapido-nome').focus(); return; }
   var qtd = parseInt(valorCampo('rapido-qtd')) || 1;
   var preco = parseFloat(valorCampo('rapido-preco')) || 0;
-  itensPedido.push({ n: nome, cod: '', q: qtd, u: preco, img: null, imgUrl: null, tipoFlor: '', corFlor: '', flores: [], corEmbal: '', adicionais: [] });
+  itensPedido.push({ n: nome, cod: '', q: qtd, u: preco, img: null, imgUrl: null, tipoFlor: '', corFlor: '', flores: [], embalagens: [], corEmbal: '', adicionais: [] });
   renderizarItens();
   document.getElementById('rapido-nome').value = '';
   document.getElementById('rapido-qtd').value = '1';
@@ -992,30 +1016,46 @@ function renderizarItens(){
       + '<button class="dbtn" onclick="removerItem(' + i + ')">×</button>';
     container.appendChild(linha);
 
-    // Flores e cores (uma linha por flor) + embalagem
-    migrarFloresDoItem(item);
+    // Flores e cores + embalagem: botão em cima, a lista vai crescendo logo abaixo dele
+    migrarFloresDoItem(item); migrarEmbalagensDoItem(item);
     var extra = document.createElement('div');
     extra.className = 'flores-bloco';
-    var floresHtml = '';
-    if(item.flores.length){
-      floresHtml += '<div class="flor-cab"><span>Qtd</span><span>Flor</span><span>Cor</span><span>Tipo</span><span></span></div>';
-    }
-    item.flores.forEach(function(f, j){
-      floresHtml += '<div class="flor-row">'
-        + '<input type="number" min="1" class="subcampo" value="' + (f.q || 1) + '" oninput="alterarFlor(' + i + ',' + j + ',\'q\',this.value)"/>'
-        + '<input type="text" class="subcampo" data-flor-nome="' + i + '" list="flores-sug" autocomplete="off" placeholder="Ex: rosa, borboleta" value="' + escapeHTML(f.nome || '') + '" oninput="alterarFlor(' + i + ',' + j + ',\'nome\',this.value)"/>'
-        + '<input type="text" class="subcampo" list="cores-sug" autocomplete="off" placeholder="Ex: vermelha" value="' + escapeHTML(f.cor || '') + '" oninput="alterarFlor(' + i + ',' + j + ',\'cor\',this.value)"/>'
-        + '<select class="subcampo" onchange="alterarFlor(' + i + ',' + j + ',\'tipo\',this.value)">'
-          + '<option value="natural"' + (f.tipo === 'natural' ? ' selected' : '') + '>🌸 Natural</option>'
-          + '<option value="cetim"' + (f.tipo === 'cetim' ? ' selected' : '') + '>🎀 Cetim</option>'
-          + '<option value=""' + (!f.tipo ? ' selected' : '') + '>✨ Outro</option>'
-        + '</select>'
-        + '<button class="dbtn" style="width:22px;height:22px;font-size:13px" onclick="removerFlorDoItem(' + i + ',' + j + ')">×</button>'
+    var h = '';
+    // — flores —
+    if(formFlorAberto === i){
+      var ultTipo = item.flores.length ? item.flores[item.flores.length - 1].tipo : 'natural';
+      h += '<div class="flor-form" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmarFlor(' + i + ');}">'
+        + '<div><label class="subcampo-lbl">Qtd</label><input type="number" min="1" class="subcampo" id="fl-q-' + i + '" value="1"/></div>'
+        + '<div><label class="subcampo-lbl">Flor</label><input type="text" class="subcampo" id="fl-nome-' + i + '" list="flores-sug" autocomplete="off" placeholder="Ex: rosa, borboleta"/></div>'
+        + '<div><label class="subcampo-lbl">Cor</label><input type="text" class="subcampo" id="fl-cor-' + i + '" list="cores-sug" autocomplete="off" placeholder="Ex: vermelha"/></div>'
+        + '<div><label class="subcampo-lbl">Tipo</label><select class="subcampo" id="fl-tipo-' + i + '">'
+          + '<option value="natural"' + (ultTipo === 'natural' ? ' selected' : '') + '>🌸 Natural</option>'
+          + '<option value="cetim"' + (ultTipo === 'cetim' ? ' selected' : '') + '>🎀 Cetim</option>'
+          + '<option value=""' + (ultTipo === '' && item.flores.length ? ' selected' : '') + '>✨ Outro</option></select></div>'
+        + '<div style="display:flex;gap:5px"><button class="btn btnp" style="padding:6px 10px;font-size:11px" onclick="confirmarFlor(' + i + ')">OK</button><button class="btn" style="padding:6px 10px;font-size:11px" onclick="fecharFormFlor()">✕</button></div>'
       + '</div>';
-    });
-    floresHtml += '<button class="btn-flor" onclick="adicionarFlorAoItem(' + i + ')">🌸 + adicionar flor e cor</button>'
-      + '<div class="emb-row"><label class="subcampo-lbl">Embalagem</label><input type="text" class="subcampo" placeholder="Cor da embalagem" value="' + escapeHTML(item.corEmbal || '') + '" oninput="itensPedido[' + i + '].corEmbal=this.value"/></div>';
-    extra.innerHTML = floresHtml;
+    }else{
+      h += '<button class="btn-flor" onclick="abrirFormFlor(' + i + ')">🌸 + adicionar flor e cor</button>';
+    }
+    h += '<div class="lista-sob-botao">' + item.flores.map(function(f, j){
+      var t = textoFlor(f, false); if(!t) return '';
+      return '<div class="adicional-row"><span>↳ ' + escapeHTML(t) + '</span>'
+        + '<button class="dbtn" style="width:20px;height:20px;font-size:13px" onclick="removerFlorDoItem(' + i + ',' + j + ')">×</button></div>';
+    }).join('') + '</div>';
+    // — embalagem —
+    if(formEmbAberto === i){
+      h += '<div class="emb-form" onkeydown="if(event.key===\'Enter\'){event.preventDefault();confirmarEmb(' + i + ');}">'
+        + '<div><label class="subcampo-lbl">Embalagem</label><input type="text" class="subcampo" id="emb-nome-' + i + '" autocomplete="off" placeholder="Ex: papel rosa, celofane"/></div>'
+        + '<div style="display:flex;gap:5px"><button class="btn btnp" style="padding:6px 10px;font-size:11px" onclick="confirmarEmb(' + i + ')">OK</button><button class="btn" style="padding:6px 10px;font-size:11px" onclick="fecharFormEmb()">✕</button></div>'
+      + '</div>';
+    }else{
+      h += '<button class="btn-flor" onclick="abrirFormEmb(' + i + ')">🎁 + adicionar embalagem</button>';
+    }
+    h += '<div class="lista-sob-botao">' + item.embalagens.map(function(e, j){
+      return '<div class="adicional-row"><span>↳ Emb: ' + escapeHTML(e) + '</span>'
+        + '<button class="dbtn" style="width:20px;height:20px;font-size:13px" onclick="removerEmbalagemDoItem(' + i + ',' + j + ')">×</button></div>';
+    }).join('') + '</div>';
+    extra.innerHTML = h;
     container.appendChild(extra);
 
     // Adicionais embutidos NESTE item (ex: Ferreros dentro do buquê) — diferente de um item separado
@@ -1219,7 +1259,7 @@ function adicionarDoCatalogo(indice){
   var p = catalogo[indice];
   if(!p) return;
   var nomeItem = p.tipo === 'inspiracao' ? 'Inspiração' : p.nome;
-  itensPedido.push({ n: nomeItem, cod: p.cod || '', q: 1, u: p.preco || 0, img: null, imgUrl: p.img || null, tipoFlor: '', corFlor: '', flores: [], corEmbal: '', adicionais: [] });
+  itensPedido.push({ n: nomeItem, cod: p.cod || '', q: 1, u: p.preco || 0, img: null, imgUrl: p.img || null, tipoFlor: '', corFlor: '', flores: [], embalagens: [], corEmbal: '', adicionais: [] });
   renderizarItens();
   fecharModalCatalogo();
 }
@@ -1229,7 +1269,7 @@ function adicionarItemManual(){
   if(!nome){ document.getElementById('manual-nome').focus(); return; }
   var qtd = parseInt(document.getElementById('manual-qtd').value) || 1;
   var preco = parseFloat(document.getElementById('manual-preco').value) || 0;
-  itensPedido.push({ n: nome, cod: '', q: qtd, u: preco, img: null, imgUrl: null, tipoFlor: '', corFlor: '', flores: [], corEmbal: '', adicionais: [] });
+  itensPedido.push({ n: nome, cod: '', q: qtd, u: preco, img: null, imgUrl: null, tipoFlor: '', corFlor: '', flores: [], embalagens: [], corEmbal: '', adicionais: [] });
   renderizarItens();
   fecharModalCatalogo();
 }
@@ -1263,7 +1303,7 @@ function capturarEstadoAtual(){
     e_bairro: valorCampo('e-bairro'), e_comp: valorCampo('e-comp'), e_obs: valorCampo('e-obs'),
     e_status: valorCampo('e-status'), e_pgto: valorCampo('e-pgto'), e_anonimo: campoMarcado('e-anonimo'),
     its: itensPedido.map(function(it){
-      return { n: it.n, cod: it.cod || '', q: it.q, u: it.u, img: it.img, imgUrl: it.imgUrl, tipoFlor: it.tipoFlor || '', corFlor: it.corFlor || '', flores: (migrarFloresDoItem(it), it.flores).map(function(f){ return { q: f.q, nome: f.nome || '', cor: f.cor || '', tipo: f.tipo || '' }; }), corEmbal: it.corEmbal || '', adicionais: it.adicionais || [] };
+      return { n: it.n, cod: it.cod || '', q: it.q, u: it.u, img: it.img, imgUrl: it.imgUrl, tipoFlor: it.tipoFlor || '', corFlor: it.corFlor || '', flores: (migrarFloresDoItem(it), it.flores).map(function(f){ return { q: f.q, nome: f.nome || '', cor: f.cor || '', tipo: f.tipo || '' }; }), corEmbal: it.corEmbal || '', embalagens: (migrarEmbalagensDoItem(it), it.embalagens).slice(), adicionais: it.adicionais || [] };
     }),
   };
 }
@@ -1285,7 +1325,7 @@ function restaurarEstado(s){
   var pgtoEl = document.getElementById('e-pgto'); if(pgtoEl) pgtoEl.value = s.e_pgto || '';
   var anonimoEl = document.getElementById('e-anonimo'); if(anonimoEl) anonimoEl.checked = !!s.e_anonimo;
   itensPedido = (s.its || []).map(function(it){
-    return { n: it.n, cod: it.cod || '', q: it.q, u: it.u, img: it.img || null, imgUrl: it.imgUrl || null, tipoFlor: it.tipoFlor || '', corFlor: it.corFlor || '', flores: (Array.isArray(it.flores) && it.flores.length) ? it.flores : undefined, corEmbal: it.corEmbal || '', adicionais: it.adicionais || [] };
+    return { n: it.n, cod: it.cod || '', q: it.q, u: it.u, img: it.img || null, imgUrl: it.imgUrl || null, tipoFlor: it.tipoFlor || '', corFlor: it.corFlor || '', flores: (Array.isArray(it.flores) && it.flores.length) ? it.flores : undefined, corEmbal: it.corEmbal || '', embalagens: (Array.isArray(it.embalagens) && it.embalagens.length) ? it.embalagens.slice() : undefined, adicionais: it.adicionais || [] };
   });
   aplicarMascaraTelefones(); atualizarDiaSemana(); renderizarItens(); atualizarFaixaPedido();
 }
