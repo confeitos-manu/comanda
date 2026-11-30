@@ -130,7 +130,10 @@ textarea{resize:vertical;min-height:52px}
 input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 
 /* ---------- ITENS DO PEDIDO ---------- */
-.irow{display:grid;grid-template-columns:52px 1fr 52px 82px 78px 28px;gap:6px;align-items:center;margin-bottom:4px}
+.irow{display:grid;grid-template-columns:52px minmax(150px,.9fr) repeat(3,minmax(0,1fr)) 52px 82px 78px 28px;gap:6px;align-items:start;margin-bottom:10px}
+.irow.hdr{margin-bottom:4px}
+.irow .item-total{padding-top:9px}
+.irow .irow-col .btn-flor{margin-bottom:5px}
 .irow-extra{display:grid;grid-template-columns:52px 1fr 1fr 1fr 28px;gap:6px;align-items:center;margin-bottom:10px}
 .irow.hdr span{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .thb{
@@ -153,7 +156,8 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .flores-bloco{padding-left:58px;margin-bottom:8px}
 .irow-cores{align-items:start}
 .flor-form,.emb-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:7px;margin:0 0 6px;display:grid;gap:5px;align-items:center}
-.flor-form{grid-template-columns:48px minmax(0,1fr) minmax(0,1fr)}
+.flor-form{grid-template-columns:48px minmax(0,1fr)}
+.flor-form input[id*="-cor-"]{grid-column:1 / -1}
 .flor-form-bt{grid-column:1 / -1;display:flex;gap:5px;align-items:center}
 .flor-form-bt select{flex:1}
 .flor-form input[list]::-webkit-calendar-picker-indicator{display:none!important}
@@ -379,12 +383,18 @@ body.imp-termica{background:#fff!important;margin:0!important;padding:0!importan
   .controle-saida{margin-top:5px!important;padding-top:4px!important}
   .aviso-contato{padding:2px 6px;font-size:10.5px}
 }
+@media(max-width:1000px){
+  .irow{grid-template-columns:52px 1fr 52px 82px 78px 28px}
+  .irow .irow-col{grid-column:2 / -1;order:10}
+  .irow.hdr span:nth-child(n+3):nth-child(-n+5){display:none}
+}
 @media(max-width:1100px){
   .hist-hdr,.hist-row{grid-template-columns:50px minmax(0,1fr) 120px 100px auto}
 }
 @media(max-width:600px){
   .r2,.r3,.r4{grid-template-columns:1fr}
   .irow{grid-template-columns:44px 1fr 44px 70px 66px 24px;gap:3px}
+  .irow.hdr span:nth-child(n+3):nth-child(-n+5){display:none}
   .mets{grid-template-columns:1fr 1fr}
   .hist-hdr,.hist-row{grid-template-columns:40px 1fr 80px auto}
 }
@@ -564,7 +574,7 @@ async function obterProximoNumeroDaNuvem(){
   <div class="fc">
     <div class="ft">Itens do pedido</div>
     <div class="irow hdr">
-      <span>Foto</span><span>Produto</span><span>Qtd</span><span>Unit. R$</span><span>Total</span><span></span>
+      <span>Foto</span><span>Produto</span><span>Flores</span><span>Cor dos detalhes</span><span>Cor da embalagem</span><span>Qtd</span><span>Unit. R$</span><span>Total</span><span></span>
     </div>
     <div id="lista"></div>
     <div class="quick-add-manual">
@@ -1050,8 +1060,6 @@ function renderizarItens(){
 
     // Linha ao lado do nome: Flores | Enfeites | Cor da embalagem (cada um: botão + lista de pílulas)
     migrarFloresDoItem(item); migrarEmbalagensDoItem(item);
-    var extra = document.createElement('div');
-    extra.className = 'irow-extra irow-cores';
     var pilula = function(visual, remover){ return '<span class="chip-cor"><span>' + visual + '</span><button class="chip-x" title="Remover" onclick="' + remover + '">×</button></span>'; };
     var visualLinha = function(f){
       var partes = [(f.q > 0 ? f.q + '×' : ''), (f.nome || '').trim(), (f.cor || '').trim()].filter(Boolean);
@@ -1086,13 +1094,10 @@ function renderizarItens(){
           + '<button class="btn" style="padding:5px 10px;font-size:11px" onclick="fecharFormLista()">✕</button></div>'
       : '<button class="btn-flor" onclick="abrirFormEmb(' + i + ')">🎁 + adicionar cor da embalagem</button>';
     colEmb += '<div class="chips">' + item.embalagens.map(function(e, j){ return pilula(escapeHTML(e), 'removerEmbalagemDoItem(' + i + ',' + j + ')'); }).join('') + '</div>';
-    extra.innerHTML =
-      '<div></div>'
-      + '<div><label class="subcampo-lbl">Flores</label>' + colFlores + '</div>'
-      + '<div><label class="subcampo-lbl">Cor dos detalhes</label>' + colEnf + '</div>'
-      + '<div><label class="subcampo-lbl">Cor da embalagem</label>' + colEmb + '</div>'
-      + '<div></div>';
-    container.appendChild(extra);
+    linha.querySelector('input[type=text]').insertAdjacentHTML('afterend',
+      '<div class="irow-col">' + colFlores + '</div>'
+      + '<div class="irow-col">' + colEnf + '</div>'
+      + '<div class="irow-col">' + colEmb + '</div>');
 
     // Adicionais embutidos NESTE item (ex: Ferreros dentro do buquê) — diferente de um item separado
     var blocoAdicionais = document.createElement('div');
