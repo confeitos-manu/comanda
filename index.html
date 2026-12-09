@@ -175,6 +175,7 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
   display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);
   padding:4px 8px;background:#faf6f3;border-radius:6px;margin-bottom:4px;max-width:420px;
 }
+.versao-app{font-size:10px;color:var(--muted);align-self:center;white-space:nowrap;padding:0 6px}
 .obs-loja{margin-top:14px;padding:0}
 .obs-loja label{display:block;font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}
 .obs-loja label span{font-weight:400;font-size:11px;color:var(--muted)}
@@ -503,6 +504,8 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab" onclick="irParaAba('hist')">🏭 Produção</button>
   <button class="ntab" onclick="irParaAba('final')">✅ Finalizados</button>
   <button class="ntab" onclick="window.open(URL_APP_CLIENTES,'_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
+  <button class="ntab" id="bt-teste-aviso" onclick="testarAvisoCelular()" title="Manda um aviso de teste para o celular (app ntfy)">🔔 Testar aviso</button>
+  <span class="versao-app" title="Versão desta comanda">v09.12-a</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -921,6 +924,25 @@ function focarCampo(id){ var n = document.getElementById(id); if(n) n.focus(); }
 function abrirFormFlor(i){ fecharFormularios(); formFlorAberto = i; renderizarItens(); focarCampo('fl-nome-' + i); }
 function abrirFormEnf(i){ fecharFormularios(); formEnfAberto = i; renderizarItens(); focarCampo('en-nome-' + i); }
 function abrirFormEmb(i){ fecharFormularios(); formEmbAberto = i; renderizarItens(); focarCampo('emb-nome-' + i); }
+var NTFY_TOPICO = 'confeitos-manu-k7q2x9m4';
+async function enviarAvisoCelular(titulo, mensagem, prioridade, tags){
+  var r = await fetch('https://ntfy.sh/', {
+    method: 'POST',
+    body: JSON.stringify({ topic: NTFY_TOPICO, title: titulo, message: mensagem, priority: prioridade || 3, tags: tags || [] })
+  });
+  if(!r.ok) throw new Error('ntfy ' + r.status);
+}
+async function testarAvisoCelular(){
+  var bt = document.getElementById('bt-teste-aviso'), txt = bt.textContent;
+  bt.disabled = true; bt.textContent = '⏳ Enviando';
+  try{
+    await enviarAvisoCelular('Comanda · Confeitos da Manu', '✅ Teste: o aviso da comanda chegou no seu celular!', 4, ['bell']);
+    bt.textContent = '✅ Enviado!';
+  }catch(e){
+    console.error(e); bt.textContent = '❌ Não enviou';
+  }
+  setTimeout(function(){ bt.disabled = false; bt.textContent = txt; }, 4000);
+}
 function addObsIdeia(txt){
   var t = document.getElementById('obs'); if(!t) return;
   var atual = t.value.replace(/\s+$/, '');
