@@ -1557,7 +1557,7 @@
         <div class="header">
           <div class="header-row">
             <div>
-              <h1>Insumos e estoque <span style="font-size:12px; font-weight:600; color:#9A8A78;">v4.1</span></h1>
+              <h1>Insumos e estoque <span style="font-size:12px; font-weight:600; color:#9A8A78;">v4.2</span></h1>
               <p>lance uma vez: estoque e preço juntos</p>
             </div>
             ${window.central && window.central.usuario ? `<button class="c-user" onclick="central.sair()">👤 ${esc(window.central.usuario.nome)}</button>` : ""}
@@ -3985,6 +3985,12 @@ carregarProdutos();
   .n-cad { margin-top: 18px; border-top: 1px dashed var(--line); }
   .n-cad .c-linha2 { gap: 10px; }
   .n-cad .c-btn.peq { margin: 0; }
+  .n-fotonovo { display: block; width: 110px; height: 110px; margin: 0 auto 14px; cursor: pointer; }
+  .n-fotonovo span { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 18px;
+    background: #F2EBDD center / cover no-repeat; border: 1.5px dashed #D9C9AE; font-size: 30px; }
+  .n-fotonovo small { font-size: 12px; color: #9A8A78; margin-top: 4px; }
+  .n-comochega { display: grid; grid-template-columns: auto 1fr auto 70px 1fr; gap: 6px; align-items: center; font-weight: 600; color: var(--cocoa); }
+  .n-comochega input { padding: 11px 8px !important; min-width: 0; }
   .n-notacab { background: #fff; border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
   .n-notacab b { display: block; font-family: 'Fraunces', serif; font-size: 18px; }
   .n-notacab span { font-size: 13px; color: #9A8A78; }
@@ -4285,6 +4291,7 @@ carregarProdutos();
 
   // ======================= LAYOUT PADRÃO (v4) =======================
   // unidade em que o estoque é contado (o que aparece pra quem lança)
+  const unQ = (ins, q) => { const u = unidadeDe(ins); return Math.abs(num(q) - 1) < 1e-9 ? u : plural(u); };
   const unidadeDe = (ins) => contaUnidade(ins) ? (nomeUn(ins) === "un" ? "un" : nomeUn(ins)) : (ins.nome_embalagem || "un");
   function vencendoEm(i, e, dias) {
     const lim = new Date(); lim.setDate(lim.getDate() + (dias || 30));
@@ -4320,7 +4327,7 @@ carregarProdutos();
       const st = statusRep(i).tipo;
       dir = st === "falta" ? "em falta" : st === "acabando" ? "acabando" : st === "nunca" ? "—" : "tem";
       cls = st === "falta" ? "zero" : st === "acabando" ? "alerta" : "";
-    } else { dir = fmtQ(q) + " " + unidadeDe(i); if (q <= 0) cls = "zero"; }
+    } else { dir = fmtQ(q) + " " + unQ(i, q); if (q <= 0) cls = "zero"; }
     const sub = [e ? i.nome : (i.grupo || "sem grupo"), v ? "vence " + v.slice(0, 5) : ""].filter(Boolean).join(" · ");
     return `<button class="n-row" onclick="central.abrirItem(${js(i.id)}${e ? ", " + js(e.id) : ""})">
       ${fotoHTML(foto, nome, "n-foto")}
@@ -4391,8 +4398,8 @@ carregarProdutos();
       <div class="n-cab">${fotoHTML(fotoDe(ins, emb), nome, "n-fotog")}
         <div><h2>${esc(nome)}</h2><p class="sub">${varias ? "variação de " + esc(ins.nome) : esc(ins.grupo || "sem grupo")}</p></div></div>
       <div class="n-metricas">
-        <div><small>Tem agora</small><b>${rep ? esc(st.tipo === "falta" ? "em falta" : st.tipo === "nunca" ? "—" : "tem") : fmtQ(q) + " " + esc(un)}</b>
-          ${rep && st.tipo !== "falta" && q > 0 ? `<small>entrou ${fmtQ(q)} ${esc(un)}</small>` : ""}</div>
+        <div><small>Tem agora</small><b>${rep ? esc(st.tipo === "falta" ? "em falta" : st.tipo === "nunca" ? "—" : "tem") : fmtQ(q) + " " + esc(unQ(ins, q))}</b>
+          ${rep && st.tipo !== "falta" && q > 0 ? `<small>entrou ${fmtQ(q)} ${esc(unQ(ins, q))}</small>` : ""}</div>
         <div><small>Último preço</small><b>${up ? brl(up.valor) : "—"}</b>${up ? `<small>por ${esc(un)} · ${esc(up.data)}</small>` : ""}</div>
       </div>`;
     if (!ins.grupo) {
@@ -4405,7 +4412,7 @@ carregarProdutos();
         <button class="${F.acao === "saiu" ? "on" : ""}" onclick="central.setAcao('saiu')">− Saiu</button></div>`;
     if (F.acao === "entrou") {
       h += `<div class="n-form">
-        <label>Quantidade <span>(${esc(un)})</span></label>
+        <label>Quantidade <span>(${esc(plural(un))})</span></label>
         <div class="c-qtdbox"><button onclick="central.somaQtd(-1)">−</button>
           <input id="c-qtd" type="number" inputmode="decimal" step="any" min="0" value="${esc(F.qtd)}" oninput="central.setCampo('qtd', this.value); central.contaPagoN()" />
           <button onclick="central.somaQtd(1)">+</button></div>
@@ -4905,7 +4912,11 @@ carregarProdutos();
   function parecidos(nome) {
     const palavras = norm(nome).split(" ").filter((p) => p.length >= 4 && !/\d/.test(p));
     if (!palavras.length) return [];
-    return C.insumos.filter((i) => { const n = norm(i.nome); return palavras.some((p) => n.includes(p)); }).slice(0, 6);
+    const comuns = ["chocolate", "pacote", "unidade", "caixa", "sabor", "com", "para"];
+    const chave = palavras.filter((p) => !comuns.includes(p));
+    if (!chave.length) return [];
+    return C.insumos.filter((i) => !i.oculto && norm(i.nome).split(" ").some((t) => chave.some((p) => t === p || (p.length >= 5 && t.startsWith(p)) || (t.length >= 5 && p.startsWith(t)))))
+      .slice(0, 4);
   }
 
   // o que falta no cadastro: foto, grupo
@@ -5119,44 +5130,33 @@ carregarProdutos();
   }
 
   function parecidosHTML(sim) {
-    return sim.length ? `<div class="c-aviso" style="cursor:default;display:block;padding:9px 12px;">Parecidos já cadastrados — é algum deles?
+    return sim.length ? `<div class="c-aviso" style="cursor:default;display:block;padding:9px 12px;">Já existe algum destes? Se sim, toque nele em vez de cadastrar de novo:
         <div class="c-btns">${sim.map((i) => `<button class="c-mini" onclick="central.usarExistente(${js(i.id)})">${esc(i.nome)}</button>`).join("")}</div></div>` : "";
   }
   function folhaNovo(F) {
     const p = F.pedidoId ? C.pedidos.find((x) => String(x.id) === String(F.pedidoId)) : null;
     const sim = parecidos(F.nome);
-    return `<div class="c-itopo">
-        ${F.foto ? `<div class="c-foto c-ifoto" style="background-image:url('${esc(F.foto)}')"></div>` : `<div class="c-foto c-ifoto">📷</div>`}
-        <div style="flex:1;min-width:0;"><h2>${p ? "Cadastrar o pedido" : "Cadastrar insumo"}</h2>
-        <p class="sub" style="margin:0;">${p ? `Pedido de ${esc(p.criado_por || "—")}${num(p.quantidade) ? ` · ao salvar, <b>${fmtQ(p.quantidade)}</b> entram no estoque` : ""}` : "Só o cadastro cria insumo novo."}</p></div>
-        <button class="c-fechar" onclick="central.fechar()">✕</button></div>
-      <div class="c-linha2">
-        <div class="c-campo" style="grid-column:1/-1;"><label>Nome do insumo</label>
-          <input id="c-novo-nome" value="${esc(F.nome || "")}" placeholder="ex: Girassol" oninput="central.setNomeNovo(this.value)" /></div>
-      </div>
-      <div id="c-parecidos">${parecidosHTML(sim)}</div>
-      <div class="c-campo"><label>Grupo</label><div class="c-chips" style="flex-wrap:wrap;margin:0;">
-        <select class="n-sel grande" onchange="central.setCampo('grupo', this.value)"><option value="">Escolha o grupo… (obrigatório)</option>${GRUPOS.map((g) => `<option value="${esc(g)}" ${F.grupo === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
-      </div></div>
-      <div class="c-linha2">
-        <div class="c-campo"><label>Vem quantas na embalagem</label>
-          <input type="number" inputmode="decimal" step="any" min="0" value="${esc(F.rendimento || "")}" placeholder="1" oninput="central.setCampo('rendimento', this.value)" /></div>
-        <div class="c-campo"><label>Nome da unidade</label>
-          <input value="${esc(F.unidadeUso || "")}" placeholder="un, haste, folha…" oninput="central.setCampo('unidadeUso', this.value)" /></div>
-      </div>
-      <div class="c-campo"><label>Contar o estoque em</label><div class="c-chips" style="flex-wrap:wrap;margin:0;">
-        <button class="c-chip peq ${F.contaEm !== "unidade" ? "on" : ""}" onclick="central.setCampoRender('contaEm', 'caixa')">Caixas / pacotes</button>
-        <button class="c-chip peq ${F.contaEm === "unidade" ? "on" : ""}" onclick="central.setCampoRender('contaEm', 'unidade')">Unidades</button>
-      </div></div>
-      <div class="c-linha2">
-        <div class="c-campo"><label>Preço pago (R$)</label><input type="number" inputmode="decimal" step="0.01" value="${esc(F.preco || "")}" placeholder="0,00" oninput="central.setCampo('preco', this.value)" /></div>
-        <div class="c-campo"><label>Código de barras</label><input inputmode="numeric" value="${esc(F.codigo || "")}" oninput="central.setCampo('codigo', this.value)" /></div>
-      </div>
-      <div class="c-linha2">
-        <label class="c-btn claro peq">📷 ${F.foto ? "Trocar foto" : "Colocar foto"}
-          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="central.fotoNovo(this)" /></label>
-        <button class="c-btn peq" ${C.ocupado ? "disabled" : ""} onclick="central.salvarNovo()">${C.ocupado ? "Salvando…" : "Salvar no cadastro"}</button>
-      </div>`;
+    return `<div class="n-pagina">
+      <div class="n-topo"><button class="n-voltar" onclick="central.fechar()" aria-label="Voltar">←</button><span>${p ? "Cadastrar o aviso da " + esc(p.criado_por || "equipe") : "Produto novo"}</span></div>
+      <label class="n-fotonovo">${F.foto ? `<span style="background-image:url('${esc(F.foto)}')"></span>` : `<span>📷<small>tirar foto</small></span>`}
+        <input type="file" accept="image/*" capture="environment" style="display:none" onchange="central.fotoNovo(this)" /></label>
+      <div class="n-form">
+        <label>Nome do produto</label>
+        <input id="c-novo-nome" value="${esc(F.nome || "")}" placeholder="ex: Cola quente em bastão" oninput="central.setNomeNovo(this.value)" />
+        <div id="c-parecidos" style="margin-top:8px;">${parecidosHTML(sim)}</div>
+        <label>Grupo <span>(obrigatório)</span></label>
+        <select class="n-sel grande" onchange="central.setCampo('grupo', this.value)"><option value="">Escolha o grupo…</option>${GRUPOS.map((g) => `<option value="${esc(g)}" ${F.grupo === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>
+        <label>Como chega <span>(se vier mais de um por embalagem)</span></label>
+        <div class="n-comochega">
+          <span>1</span><input list="n-embs2" value="${esc(F.nomeEmb || "")}" placeholder="pacote" oninput="central.setCampo('nomeEmb', this.value)" />
+          <span>com</span><input type="number" inputmode="decimal" step="any" min="0" value="${esc(F.rendimento || "")}" placeholder="1" oninput="central.setCampo('rendimento', this.value)" />
+          <input list="n-uns2" value="${esc(F.unidadeUso || "")}" placeholder="unidades" oninput="central.setCampo('unidadeUso', this.value)" />
+        </div>
+        <div class="c-media" style="margin-top:6px;">ex: 1 <b>pacote</b> com <b>33</b> <b>bastões</b> · 1 <b>maço</b> com <b>6</b> <b>hastes</b>. Se vier só 1, deixe em branco.</div>
+        <datalist id="n-embs2"><option value="pacote"><option value="caixa"><option value="maço"><option value="rolo"><option value="fardo"><option value="saco"></datalist>
+        <datalist id="n-uns2"><option value="un"><option value="bastão"><option value="haste"><option value="folha"><option value="metro"></datalist>
+        <button class="c-btn" ${C.ocupado ? "disabled" : ""} onclick="central.salvarNovo()">${C.ocupado ? "Salvando…" : "Salvar produto"}</button>
+      </div></div>`;
   }
 
   function renderPicker() {
@@ -5307,7 +5307,7 @@ carregarProdutos();
       <div class="n-ntopo">${topo}</div>
       ${extra}
       <div class="n-campos">
-        <div><label>Quantidade <span>(${esc(un)})</span></label><input type="number" inputmode="decimal" step="any" min="0" value="${esc(l.qtdUn)}" onchange="central.vCampo(${l.k},'qtdUn',this.value)" /></div>
+        <div><label>Quantidade <span>(${esc(plural(un))})</span></label><input type="number" inputmode="decimal" step="any" min="0" value="${esc(l.qtdUn)}" onchange="central.vCampo(${l.k},'qtdUn',this.value)" /></div>
         <div><label>Valor pago <span>(R$)</span></label><input type="number" inputmode="decimal" step="0.01" min="0" value="${esc(l.total || "")}" onchange="central.vCampo(${l.k},'total',this.value)" /></div>
         <div><label>Validade</label><input type="date" value="${esc(l.validade)}" onchange="central.vCampo(${l.k},'validade',this.value)" /></div>
       </div>
@@ -5623,7 +5623,7 @@ carregarProdutos();
           if (emb.padrao) await sbC.from("insumos").update({ preco: novo, updated_at: agora }).eq("id", ins.id);
         }
         const desf = Object.assign({}, darEntrada.ultimo, { precoAntes: precoCx > 0 ? precoAntes : null });
-        toastDesfazer(`✓ Entrou ${fmtQ(qq)} ${unidadeDe(ins)} de ${ins.nome}`, () => desfazerEntrada(desf));
+        toastDesfazer(`✓ Entrou ${fmtQ(qq)} ${unQ(ins, qq)} de ${ins.nome}`, () => desfazerEntrada(desf));
         if (C.hist) delete C.hist[ins.id];
         F.acao = null;
       } catch (e) { console.error(e); toast("Não consegui lançar: " + (e.message || "erro")); }
@@ -5887,11 +5887,14 @@ carregarProdutos();
       C.ocupado = true; renderOverlay();
       try {
         const preco = num(F.preco), codigo = soDig(F.codigo) || null;
-        const ri = await sbC.from("insumos").insert({
+        const novoRow = {
           nome, preco, unidade: "un", codigo: null, foto_url: F.foto || null, quantidade: 0,
           quantidade_minima: 0, no_estoque: true, grupo: F.grupo || null,
-          unidade_uso: String(F.unidadeUso || "").trim() || null, conta_em: F.contaEm === "unidade" ? "unidade" : "caixa",
-        }).select().single();
+          unidade_uso: String(F.unidadeUso || "").trim() || null, conta_em: num(F.rendimento) > 1 ? "unidade" : "caixa",
+          nome_embalagem: String(F.nomeEmb || "").trim() || null,
+        };
+        let ri = await sbC.from("insumos").insert(novoRow).select().single();
+        if (ri.error && /nome_embalagem/i.test(ri.error.message || "")) { delete novoRow.nome_embalagem; ri = await sbC.from("insumos").insert(novoRow).select().single(); }
         if (ri.error) throw ri.error;
         const re = await sbC.from("insumo_embalagens").insert({
           insumo_id: ri.data.id, nome: "padrão", preco, rendimento: num(F.rendimento) || 1, padrao: true, codigo, foto_url: F.foto || null,
