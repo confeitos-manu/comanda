@@ -236,6 +236,8 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .conta-in input{width:110px;text-align:right}
 .conta-total{border-bottom:none;border-top:2px solid var(--ink);margin-top:4px;padding-top:9px;font-weight:900;font-size:15px}
 .conta-total b{font-size:20px;color:var(--green)}
+.conta-falta{border-bottom:none;font-weight:900;color:var(--red)}
+.conta-falta b{font-size:17px;color:var(--red)}
 .pg-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px}
 .pg-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:12px 8px;border:1.5px solid var(--border);background:#fff;border-radius:11px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;color:var(--ink)}
 .pg-btn small{font-size:11px;font-weight:600;color:var(--muted)}
@@ -579,7 +581,7 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab" onclick="irParaAba('final')">✅ Finalizados</button>
   <button class="ntab" onclick="window.open(URL_APP_CLIENTES,'_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
   <button class="ntab" id="bt-teste-aviso" onclick="testarAvisoCelular()" title="Manda um aviso de teste para o celular (app ntfy)">🔔 Testar aviso</button>
-  <span class="versao-app" title="Versão desta comanda">v09.13-a</span>
+  <span class="versao-app" title="Versão desta comanda">v09.13-e</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -768,17 +770,20 @@ async function obterProximoNumeroDaNuvem(){
       <div class="conta-l"><span>+ Taxa de entrega</span><span class="conta-in">R$ <input id="taxa" type="number" min="0" step="0.01" value="0" oninput="sincronizarTaxaEntrega('taxa')"/></span></div>
       <div class="conta-l"><span>− Desconto</span><span class="conta-in">R$ <input id="desc" type="number" min="0" step="0.01" value="0" oninput="calcularTotais()"/></span></div>
       <div class="conta-l conta-total"><span>TOTAL</span><b id="totv">R$ 0,00</b></div>
+      <div class="conta-l"><span>− Sinal / já pago</span><span class="conta-in">R$ <input id="pago" type="number" min="0" step="0.01" value="0" oninput="calcularTotais()"/></span></div>
+      <div class="conta-l conta-falta"><span>❗ FALTA PAGAR</span><b id="faltav">R$ 0,00</b></div>
     </div>
-  </div>
-  <div class="fc">
-    <div class="ft">Como vai pagar?</div>
-    <div class="pg-btns" id="pg-btns">
-      <button type="button" class="pg-btn verde" data-m="pago" onclick="escolherModoPagamento('pago')">✅ Já está pago<small>Pix, transferência...</small></button>
-      <button type="button" class="pg-btn" data-m="dinheiro" onclick="escolherModoPagamento('dinheiro')">💵 Dinheiro<small class="pg-suf">na entrega</small></button>
-      <button type="button" class="pg-btn" data-m="cartao" onclick="escolherModoPagamento('cartao')">💳 Cartão<small class="pg-suf">na entrega</small></button>
-      <button type="button" class="pg-btn" data-m="pix" onclick="escolherModoPagamento('pix')">📲 Pix<small class="pg-suf">na entrega</small></button>
+    <div class="r2" style="margin-top:14px">
+      <div>
+        <label class="fl">Como cobrar o restante? (só um lembrete)</label>
+        <select id="cpgto" onchange="escolherFormaSelect(this.value)">
+          <option value="">Não definido</option>
+          <option>Dinheiro</option>
+          <option>Cartão</option>
+          <option>Pix</option>
+        </select>
+      </div>
     </div>
-    <input type="hidden" id="cpgto" value=""/>
     <div id="troco-box" style="display:none" class="rf">
       <label class="fl">Precisa de troco?</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:7px">
@@ -791,15 +796,7 @@ async function obterProximoNumeroDaNuvem(){
         <input id="troco-val" type="number" min="0" step="0.01" placeholder="Ex: 100,00" oninput="atualizarUIPagamento()"/>
       </div>
     </div>
-    <div id="pago-box" class="rf" style="display:none">
-      <label class="fl">Já pagou uma parte? Valor já pago (R$)</label>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input id="pago" type="number" min="0" step="0.01" value="0" oninput="calcularTotais()" style="flex:1"/>
-        <button type="button" class="btn" onclick="pagarMetade()" title="Preenche com a metade do total (sinal)">Metade</button>
-      </div>
-    </div>
     <div id="res-pgto" class="res-pgto"></div>
-    <div class="sinal-mini">💰 Valor pago: <b id="pagov">R$ 0,00</b> · ❗ Falta pagar: <b id="faltav">R$ 0,00</b></div>
   </div>
   <div class="acts">
     <button class="btn btnp" id="btn-prox-pagamento" onclick="irParaAba('prev')">Próximo: Comanda →</button>
@@ -959,7 +956,7 @@ function pendenciasDoPedido(){
   if(!itensPedido.some(function(it){ return (it.n || '').trim(); })) p.push({ rot: 'Itens', msg: 'Falta adicionar os itens', aba: 'it', campo: 'rapido-nome', bloqueia: true });
   if(!valorCampo('dped')) p.push({ rot: 'Data', msg: 'Falta a data de entrega', aba: 'ped', campo: 'dped', bloqueia: true });
   var r = calcularFaltaPagar();
-  if(r.total > 0 && !modoPgto) p.push({ rot: 'Pagamento', msg: 'Falta escolher como vai pagar', aba: 'pgto', campo: null, bloqueia: true });
+  if(r.total > 0 && r.falta > 0 && !modoPgto) p.push({ rot: 'Pagamento', msg: 'Sem lembrete de como cobrar o restante', aba: 'pgto', campo: null, bloqueia: false });
   if(ent && !valorCampo('e-end').trim()) p.push({ rot: 'Endereço', msg: 'Falta o endereço da entrega', aba: 'ent', campo: 'e-end', bloqueia: false });
   if(!valorCampo('hor-ini') && !valorCampo('hor-fim')) p.push({ rot: 'Horário', msg: 'Pedido sem horário', aba: 'ped', campo: 'hor-ini', bloqueia: false });
   return p;
@@ -1095,9 +1092,21 @@ function textoFlor(f, natural){
   if(f.tipo === 'sem') return 'Sem flores';
   if(!(f.nome || f.cor)) return '';
   var t = [(f.q > 0 ? f.q : 1), (f.nome || '').trim(), (f.cor || '').trim()].filter(function(x){ return x !== ''; }).join(' ');
-  if(f.tipo === 'natural') t += natural ? ' natural' : ' (natural)';
-  else if(f.tipo === 'cetim') t += natural ? ' de cetim' : ' (cetim)';
+  if(f.tipo === 'natural' && !tipoJaEscrito(f, 'natural')) t += natural ? ' natural' : ' (natural)';
+  else if(f.tipo === 'cetim' && !tipoJaEscrito(f, 'cetim')) t += natural ? ' de cetim' : ' (cetim)';
   return t;
+}
+/* Se a pessoa já escreveu "cetim" / "natural" no próprio texto da flor, não repete o tipo */
+function tipoJaEscrito(f, tipo){
+  var k = semAcento((f.nome || '') + ' ' + (f.cor || ''));
+  return tipo === 'cetim' ? /\bcetim\b/.test(k) : /\bnatura(l|is)\b/.test(k);
+}
+function tipoNoTexto(t){
+  var k = semAcento(t);
+  if(/\bsem flor(es)?\b/.test(k)) return 'sem';
+  if(/\bcetim\b/.test(k)) return 'cetim';
+  if(/\bnatura(l|is)\b/.test(k)) return 'natural';
+  return '';
 }
 function linhasFlores(item, modo){
   migrarFloresDoItem(item);
@@ -1258,7 +1267,10 @@ function aoMudarTipoFlor(pre, i){
 }
 function confirmarFlor(i){
   var it = itensPedido[i]; migrarFloresDoItem(it);
-  var l = interpretarFlorEscrita(lerLinhaForm('fl', i));
+  var l = lerLinhaForm('fl', i);                         // o texto fica exatamente como foi escrito
+  var inicio = l.nome.match(/^(\d+)\s+(.+)$/);              // "3 rosas vermelhas": o 3 vira a quantidade
+  if(inicio && l.q === 1){ l.q = parseInt(inicio[1]) || 1; l.nome = inicio[2]; }
+  if(!l.tipo) l.tipo = tipoNoTexto(l.nome);              // se escreveu "cetim" ou "natural", já vale como tipo
   if(!l.tipo){                                           // o tipo é obrigatório: sem flores, natural ou cetim
     var g = document.getElementById('fl-seg-' + i);
     if(g){
@@ -1492,7 +1504,7 @@ function renderizarItens(){
     var visualLinha = function(f){
       var partes = [(f.q > 0 ? f.q + '×' : ''), (f.nome || '').trim(), (f.cor || '').trim()].filter(Boolean);
       if(f.tipo === 'sem') return '<b>Sem flores</b>';
-      var tipoTxt = f.tipo === 'natural' ? 'natural' : f.tipo === 'cetim' ? 'cetim' : '';
+      var tipoTxt = (f.tipo === 'natural' || f.tipo === 'cetim') && !tipoJaEscrito(f, f.tipo) ? f.tipo : '';
       return '<b>' + escapeHTML(partes.shift() || '') + '</b> ' + escapeHTML(partes.join(' · ')) + (tipoTxt ? ' <i>' + tipoTxt + '</i>' : '');
     };
     var enter = function(fn){ return 'onkeydown="if(event.key===\'Enter\'){event.preventDefault();' + fn + '(' + i + ');}"'; };
@@ -1502,7 +1514,7 @@ function renderizarItens(){
       return '<div class="flor-form" onkeydown="enterProximoCampo(event,\'' + confirmar + '\',' + i + ')">'
         + '<input type="number" min="1" class="subcampo" id="' + pre + '-q-' + i + '" value="1" title="Quantidade"/>'
         + '<input type="text" class="subcampo" id="' + pre + '-nome-' + i + '" list="' + (comTipo ? 'flores-sug' : 'enfeites-sug') + '" autocomplete="off" placeholder="' + placeholderItem + '"/>'
-        + '<input type="text" class="subcampo" id="' + pre + '-cor-' + i + '" list="cores-sug" autocomplete="off" placeholder="Cor (vermelha...)"/>'
+        + (comTipo ? '<input type="hidden" id="' + pre + '-cor-' + i + '" value=""/>' : '<input type="text" class="subcampo" id="' + pre + '-cor-' + i + '" list="cores-sug" autocomplete="off" placeholder="Cor (vermelha...)"/>')
         + (comTipo ? '<input type="hidden" id="' + pre + '-tipo-' + i + '" value="' + tp + '"/>'
             + '<div class="seg-grupo" id="' + pre + '-seg-' + i + '">' + seg('sem', '🚫 Sem flores') + seg('natural', '🌸 Natural') + seg('cetim', '🎀 Cetim') + '</div>' : '')
         + '<div class="flor-form-bt"><span class="flor-form-dica"></span>'
@@ -1511,7 +1523,7 @@ function renderizarItens(){
       + '</div>';
     };
     var colFlores = formFlorAberto === i
-      ? formLinha('fl', 'Flor (girassol...)', true, '', 'confirmarFlor')
+      ? formLinha('fl', 'Flor e cor (rosa...)', true, '', 'confirmarFlor')
       : '<button class="btn-flor" onclick="abrirFormFlor(' + i + ')">🌸 + adicionar flores</button>';
     colFlores += '<div class="chips">' + item.flores.map(function(f, j){ return textoFlor(f, false) ? pilula(visualLinha(f), 'removerFlorDoItem(' + i + ',' + j + ')') : ''; }).join('') + '</div>';
     var colEnf = formEnfAberto === i
@@ -1643,7 +1655,7 @@ function calcularTotais(){
 
 /* "Já está pago": o valor pago acompanha o total (mesmo se a taxa ou os itens mudarem depois) */
 function aplicarModoPago(total){
-  if(modoPgto !== 'pago') return;
+  return;   // o valor já pago agora é sempre digitado (sinal); não é mais preenchido sozinho
   var el = document.getElementById('pago'); if(!el) return;
   var v = total > 0 ? total.toFixed(2) : '';
   if(el.value !== v) el.value = v;
@@ -1656,6 +1668,11 @@ function escolherModoPagamento(m){
   calcularTotais(); atualizarUITroco();
   salvarPedidoAutomaticamente();
 }
+function escolherFormaSelect(v){ escolherModoPagamento({ 'Dinheiro': 'dinheiro', 'Cartão': 'cartao', 'Pix': 'pix' }[v] || ''); }
+function pagarTudo(){
+  var r = calcularFaltaPagar(), el = document.getElementById('pago'); if(!el || !r.total) return;
+  el.value = r.total.toFixed(2); calcularTotais();
+}
 function pagarMetade(){
   var r = calcularFaltaPagar(), el = document.getElementById('pago'); if(!el || !r.total) return;
   el.value = (Math.round(r.total * 50) / 100).toFixed(2); calcularTotais();
@@ -1663,19 +1680,21 @@ function pagarMetade(){
 function atualizarUIPagamento(){
   var ent = valorCampo('tipo-ent') !== 'RETIRADA';
   var suf = ent ? 'na entrega' : 'na retirada';
-  document.querySelectorAll('#pg-btns .pg-btn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-m') === modoPgto); });
-  document.querySelectorAll('#pg-btns .pg-suf').forEach(function(x){ x.textContent = suf; });
-  var caixaPago = document.getElementById('pago-box'); if(caixaPago) caixaPago.style.display = (modoPgto && modoPgto !== 'pago') ? 'block' : 'none';
   var box = document.getElementById('res-pgto'); if(!box) return;
   var r = calcularFaltaPagar();
   var cls = '', html = '';
   if(r.total <= 0){ html = '<span style="color:var(--muted);font-weight:700;font-size:13px">Adicione os itens para calcular</span>'; }
-  else if(modoPgto === 'pago' || r.falta === 0){ cls = 'pago'; html = '✅ PAGO'; }
-  else if(!modoPgto){ cls = 'aviso'; html = '⚠️ Escolha como vai pagar'; }
+  else if(r.falta === 0){ cls = 'pago'; html = '✅ PAGO'; }
   else {
     cls = 'cobrar';
-    html = '❗ COBRAR ' + suf.toUpperCase() + ': ' + formatarMoeda(r.falta) + ' · ' + (MODOS_PGTO[modoPgto] || '');
-    if(modoPgto === 'dinheiro' && trocoOpcao === 'sim' && parseFloat(valorCampo('troco-val'))) html += ' · troco p/ ' + formatarMoeda(parseFloat(valorCampo('troco-val')));
+    html = '❗ COBRAR ' + suf.toUpperCase() + ': ' + formatarMoeda(r.falta);
+    if(modoPgto === 'cartao') html += ' · 💳 Levar a máquina de cartão';
+    else if(modoPgto === 'dinheiro'){
+      html += ' · 💵 Dinheiro';
+      if(trocoOpcao === 'sim' && parseFloat(valorCampo('troco-val'))) html += ' · troco p/ ' + formatarMoeda(parseFloat(valorCampo('troco-val')));
+      else if(trocoOpcao === 'perguntar') html += ' · perguntar o troco';
+    }
+    else if(modoPgto === 'pix') html += ' · 📲 Pix';
   }
   box.className = 'res-pgto ' + cls; box.innerHTML = html;
 }
@@ -1804,7 +1823,6 @@ function proximoNumeroLocal(){
 function registrarNumeroUsado(num){ try{ localStorage.setItem('ultimo_num_ped', parseInt(num) || 0); }catch(e){} }
 
 function capturarEstadoAtual(){
-  if(modoPgto === 'pago') calcularFaltaPagar();
   return {
     modo_pgto: modoPgto,
     cnome: valorCampo('cnome'), ctel: valorCampo('ctel'), vai_cartao: valorCampo('vai-cartao'), id_cartao: valorCampo('id-cartao'),
@@ -1845,13 +1863,13 @@ function restaurarEstado(s){
   itensPedido = (s.its || []).map(function(it){
     return { n: it.n, cod: it.cod || '', q: it.q, u: it.u, img: it.img || null, imgUrl: it.imgUrl || null, tipoFlor: it.tipoFlor || '', corFlor: it.corFlor || '', flores: (Array.isArray(it.flores) && it.flores.length) ? it.flores : undefined, enfeites: (Array.isArray(it.enfeites) && it.enfeites.length) ? it.enfeites : undefined, corEmbal: it.corEmbal || '', embalagens: (Array.isArray(it.embalagens) && it.embalagens.length) ? it.embalagens.slice() : undefined, adicionais: it.adicionais || [] };
   });
-  if(typeof s.modo_pgto === 'string'){ modoPgto = s.modo_pgto; }
+  if(typeof s.modo_pgto === 'string'){ modoPgto = (s.modo_pgto === 'pago') ? '' : s.modo_pgto; }
   else {
     modoPgto = '';
     var r0 = calcularFaltaPagar();
-    if(r0.total > 0 && r0.falta === 0) modoPgto = 'pago';
-    else if(s.cpgto === 'Dinheiro') modoPgto = 'dinheiro'; else if(s.cpgto === 'Cartão') modoPgto = 'cartao'; else if(s.cpgto === 'Pix') modoPgto = 'pix';
+    if(s.cpgto === 'Dinheiro') modoPgto = 'dinheiro'; else if(s.cpgto === 'Cartão') modoPgto = 'cartao'; else if(s.cpgto === 'Pix') modoPgto = 'pix';
   }
+  var selP = document.getElementById('cpgto'); if(selP) selP.value = MODOS_PGTO[modoPgto] || '';
   aplicarMascaraTelefones(); atualizarDiaSemana(); renderizarItens(); atualizarFaixaPedido(); atualizarUIPagamento();
 }
 
