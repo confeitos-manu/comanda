@@ -216,6 +216,10 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .quick-add-manual{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px;padding:10px;background:#faf6f3;border-radius:9px}
 .adicional-form{background:#fff;border:1px solid var(--border);border-radius:8px;padding:9px;margin-bottom:8px;display:grid;grid-template-columns:1fr 56px 90px 80px auto;gap:6px;align-items:end;max-width:560px}
 
+/* sem setinhas nos campos de número */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
 /* ---------- TOTAIS / PAGAMENTO ---------- */
 .mets{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
 .met{background:#faf6f3;border-radius:9px;padding:11px 13px;border:1px solid var(--border)}
@@ -236,6 +240,11 @@ input[readonly]{background:#faf6f3;color:var(--muted);cursor:default}
 .conta-in input{width:110px;text-align:right}
 .conta-total{border-bottom:none;border-top:2px solid var(--ink);margin-top:4px;padding-top:9px;font-weight:900;font-size:15px}
 .conta-total b{font-size:20px;color:var(--green)}
+.aviso-aberto{background:#fff4d6;border:1.5px solid #e0a800;color:#6b4b00;border-radius:10px;padding:8px 12px;font-size:13px}
+.aviso-aberto-l{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:5px;font-weight:600}
+.aviso-aberto-l .btn{padding:3px 12px;font-size:12px}
+.selo-x{margin-left:5px;cursor:pointer;padding:0 4px;border-radius:50%;opacity:.7}
+.selo-x:hover{opacity:1;background:rgba(0,0,0,.12)}
 .conta-falta{border-bottom:none;font-weight:900;color:var(--red)}
 .conta-falta b{font-size:17px;color:var(--red)}
 .pg-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px}
@@ -451,7 +460,7 @@ body.imp-termica>*{display:none!important}
 body.imp-termica>#termica{display:block!important}
 body.imp-termica{background:#fff!important;margin:0!important;padding:0!important}
 @media print{
-  #sheet{zoom:1!important;width:auto!important;display:flex!important;flex-direction:column;justify-content:flex-end;min-height:278mm}
+  #sheet{zoom:1!important;width:auto!important;display:flex!important;flex-direction:column;justify-content:flex-start}
   #sheet>*{width:100%}
   body{background:#fff}
   .app{padding:0;max-width:100%}
@@ -581,7 +590,7 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab" onclick="irParaAba('final')">✅ Finalizados</button>
   <button class="ntab" onclick="window.open(URL_APP_CLIENTES,'_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
   <button class="ntab" id="bt-teste-aviso" onclick="testarAvisoCelular()" title="Manda um aviso de teste para o celular (app ntfy)">🔔 Testar aviso</button>
-  <span class="versao-app" title="Versão desta comanda">v09.13-e</span>
+  <span class="versao-app" title="Versão desta comanda">v09.13-q</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -619,6 +628,7 @@ async function obterProximoNumeroDaNuvem(){
       </div>
     </div>
     <div id="cliente-status" class="rf" style="display:none;font-size:12.5px"></div>
+    <div id="aviso-aberto" class="rf aviso-aberto" style="display:none"></div>
     <div class="r2">
       <div><label class="fl">Vai cartãozinho?</label><select id="vai-cartao">
           <option value="">Selecione...</option>
@@ -642,7 +652,7 @@ async function obterProximoNumeroDaNuvem(){
   <div class="fc">
     <div class="ft">Data e horário</div>
     <div class="r2">
-      <div><label class="fl">Data de entrega</label><input id="dped" type="date" oninput="atualizarDiaSemana()"/></div>
+      <div><label class="fl">Data de entrega</label><input id="dped-txt" type="text" inputmode="numeric" maxlength="5" placeholder="dia/mês  (ex: 20/12)" autocomplete="off" oninput="aoDigitarData(this)"/><input id="dped" type="hidden"/></div>
       <div><label class="fl">Dia da semana</label><input id="diasem" type="text" readonly/></div>
     </div>
     <div class="rf">
@@ -818,7 +828,8 @@ async function obterProximoNumeroDaNuvem(){
   <div class="acts no-print" style="margin-bottom:14px">
     <button class="btn btnp" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
     <button class="btn btnp" onclick="imprimirTermica()">🧾 Imprimir térmica 72mm</button>
-    <button class="btn btnd" onclick="resetarComanda()">🔄 Resetar</button>
+    <button class="btn" id="btn-desmarcar-imp" onclick="desmarcarImpresso()" title="Se a impressora deu erro: tira a marca de impresso deste pedido">↩ Desmarcar impresso</button>
+    <button class="btn btng" id="btn-concluir-comanda" onclick="concluirPedido('direto')" title="Salva este pedido e já abre um pedido em branco">✅ Concluir e novo pedido</button>
     <span style="font-size:12px;color:var(--green)" id="auto-saved-msg"></span>
   </div>
   <div id="wpp-resumo-box" class="no-print" style="display:none;margin-bottom:14px">
@@ -934,7 +945,31 @@ function irParaAba(aba){
 ===================================================================== */
 function valorCampo(id){ return (document.getElementById(id) || {}).value || ''; }
 function campoMarcado(id){ var el = document.getElementById(id); return !!(el && el.checked); }
+/* Avisa se este cliente (mesmo WhatsApp ou mesmo nome) já tem outro pedido em aberto */
+function avisarPedidoEmAberto(){
+  var box = document.getElementById('aviso-aberto'); if(!box) return;
+  var tel = (valorCampo('ctel') || '').replace(/\D/g, '').slice(-8);
+  var nome = semAcento(valorCampo('cnome'));
+  if(tel.length < 8 && nome.length < 3){ box.style.display = 'none'; return; }
+  var achados = (historico || []).filter(function(p){
+    if(p.finalizado || p.id === pedidoAbertoId) return false;
+    var st = p.state || {};
+    var t2 = (st.ctel || '').replace(/\D/g, '').slice(-8);
+    if(tel.length >= 8 && t2.length >= 8) return tel === t2;
+    return nome.length >= 3 && semAcento(p.cliente || st.cnome) === nome;
+  });
+  if(!achados.length){ box.style.display = 'none'; return; }
+  achados.sort(function(a, b){ return (a.data || '').localeCompare(b.data || ''); });
+  box.innerHTML = '⚠️ <b>' + escapeHTML(valorCampo('cnome').trim() || 'Este cliente') + ' já tem ' + (achados.length > 1 ? achados.length + ' pedidos em aberto' : 'um pedido em aberto') + ':</b>'
+    + achados.slice(0, 4).map(function(p){
+      var st = p.state || {}, h = st.hor_ini || st.hor_fim || '';
+      return '<div class="aviso-aberto-l"><span>#' + escapeHTML(String(p.num || '')) + ' · ' + (p.data ? formatarDataBR(p.data) : 'sem data') + (h ? ' às ' + h : '') + ' · ' + formatarMoeda(p.total || 0) + '</span>'
+        + '<button type="button" class="btn" onclick="editarPedido(' + p.id + ')">Abrir</button></div>';
+    }).join('');
+  box.style.display = 'block';
+}
 function atualizarFaixaPedido(){
+  try{ avisarPedidoEmAberto(); }catch(e){}
   var nome = valorCampo('cnome').trim();
   var el = document.getElementById('fp-cli'); if(el) el.textContent = nome || 'Cliente ainda sem nome';
   var dados = [];
@@ -954,7 +989,7 @@ function pendenciasDoPedido(){
   var p = [], ent = valorCampo('tipo-ent') !== 'RETIRADA';
   if(!pedidoPodeSalvar()) p.push({ rot: 'Cliente', msg: 'Falta o nome ou o WhatsApp do cliente', aba: 'ped', campo: 'cnome', bloqueia: true });
   if(!itensPedido.some(function(it){ return (it.n || '').trim(); })) p.push({ rot: 'Itens', msg: 'Falta adicionar os itens', aba: 'it', campo: 'rapido-nome', bloqueia: true });
-  if(!valorCampo('dped')) p.push({ rot: 'Data', msg: 'Falta a data de entrega', aba: 'ped', campo: 'dped', bloqueia: true });
+  if(!valorCampo('dped')) p.push({ rot: 'Data', msg: 'Falta a data de entrega', aba: 'ped', campo: 'dped-txt', bloqueia: true });
   var r = calcularFaltaPagar();
   if(r.total > 0 && r.falta > 0 && !modoPgto) p.push({ rot: 'Pagamento', msg: 'Sem lembrete de como cobrar o restante', aba: 'pgto', campo: null, bloqueia: false });
   if(ent && !valorCampo('e-end').trim()) p.push({ rot: 'Endereço', msg: 'Falta o endereço da entrega', aba: 'ent', campo: 'e-end', bloqueia: false });
@@ -989,7 +1024,7 @@ function mostrarErroCampo(id, msg){
   el.addEventListener('input', limpar); el.addEventListener('change', limpar);
 }
 function avancarDe(origem, destino){
-  if(origem === 'ped' && !valorCampo('dped')){ irParaAba('ped'); mostrarErroCampo('dped', 'Falta a data de entrega'); mostrarToast('⚠️ Escolha a data de entrega antes de continuar'); return false; }
+  if(origem === 'ped' && !valorCampo('dped')){ irParaAba('ped'); mostrarErroCampo('dped-txt', 'Falta a data de entrega'); mostrarToast('⚠️ Escolha a data de entrega antes de continuar'); return false; }
   irParaAba(destino); window.scrollTo(0, 0); return true;
 }
 
@@ -1028,7 +1063,7 @@ function concluirPedido(modo){
     mostrarToast('⚠️ ' + x.msg + (bloq.length > 1 ? ' (e mais ' + (bloq.length - 1) + ')' : ''));
     return;
   }
-  var avisos = pend.filter(function(x){ return !x.bloqueia; }).map(function(x){ return x.msg.toLowerCase(); });
+  var avisos = pend.filter(function(x){ return !x.bloqueia && x.rot !== 'Pagamento'; }).map(function(x){ return x.msg.toLowerCase(); });
   if(avisos.length && !confirm('Atenção: ' + avisos.join(' e ') + '.\n\nConcluir assim mesmo?')) return;
   if(modo === 'perguntar'){
     var num = valorCampo('nped');
@@ -1054,8 +1089,34 @@ async function iniciarNovoPedido(){
   }
   resetarComanda(true);
 }
+/* Campos de número: ao entrar, o "0" some e o resto fica selecionado (digitar troca o valor, não gruda: 0401) */
+document.addEventListener('focusin', function(ev){
+  var n = ev.target;
+  if(!n || n.tagName !== 'INPUT' || n.type !== 'number' || n.readOnly) return;
+  if(n.value === '0' || n.value === '0.00'){ n.value = ''; return; }
+  n._selAoSoltar = true;
+  setTimeout(function(){ try{ n.select(); }catch(e){} }, 0);
+});
+document.addEventListener('mouseup', function(ev){
+  var n = ev.target;
+  if(n && n._selAoSoltar){ n._selAoSoltar = false; ev.preventDefault(); try{ n.select(); }catch(e){} }
+});
+document.addEventListener('focusout', function(ev){
+  var n = ev.target;
+  if(n && n.tagName === 'INPUT' && n.type === 'number' && n.value === '' && n.getAttribute('value') === '0'){ n.value = '0'; n.dispatchEvent(new Event('input', { bubbles: true })); }
+});
 document.addEventListener('input', function(){ atualizarFaixaPedido(); });
 document.addEventListener('change', function(){ atualizarFaixaPedido(); });
+/* Salva sozinho 1,5 s depois de qualquer alteração nos campos do pedido (antes só salvava ao abrir a aba Comanda) */
+var _timerSalvar = null;
+function agendarSalvamento(ev){
+  var t = ev && ev.target;
+  if(!t || !t.closest || !t.closest('#ped-pnl, #it-pnl, #ent-pnl, #pgto-pnl, #ret-pnl')) return;
+  clearTimeout(_timerSalvar);
+  _timerSalvar = setTimeout(function(){ try{ salvarPedidoAutomaticamente(); }catch(e){} }, 1500);
+}
+document.addEventListener('input', agendarSalvamento);
+document.addEventListener('change', agendarSalvamento);
 function definirNumeroPedido(num){
   var campo = document.getElementById('nped'); if(campo) campo.value = num || '';
   var topo = document.getElementById('nped-topo'); if(topo) topo.textContent = num || '—';
@@ -1271,6 +1332,9 @@ function confirmarFlor(i){
   var inicio = l.nome.match(/^(\d+)\s+(.+)$/);              // "3 rosas vermelhas": o 3 vira a quantidade
   if(inicio && l.q === 1){ l.q = parseInt(inicio[1]) || 1; l.nome = inicio[2]; }
   if(!l.tipo) l.tipo = tipoNoTexto(l.nome);              // se escreveu "cetim" ou "natural", já vale como tipo
+  if(!l.nome && !l.cor && l.tipo !== 'sem' && it.flores.length){   // campo vazio + já tem flor na lista: OK só fecha o formulário
+    sincronizarFloresLegado(it); formFlorAberto = -1; renderizarItens(); return;
+  }
   if(!l.tipo){                                           // o tipo é obrigatório: sem flores, natural ou cetim
     var g = document.getElementById('fl-seg-' + i);
     if(g){
@@ -1284,7 +1348,11 @@ function confirmarFlor(i){
     if(!it.flores.some(function(f){ return f.tipo === 'sem'; })) it.flores.push({ q: 1, nome: '', cor: '', tipo: 'sem' });
     sincronizarFloresLegado(it); formFlorAberto = -1; renderizarItens(); return;
   }
-  if(!l.nome && !l.cor){ focarCampo('fl-nome-' + i); return; }
+  if(!l.nome && !l.cor){
+    var dica2 = document.querySelector('#fl-seg-' + i + ' ~ .flor-form-bt .flor-form-dica');
+    if(dica2){ dica2.textContent = 'Escreva a flor e a cor (ex: rosa vermelha)'; dica2.classList.add('erro'); }
+    focarCampo('fl-nome-' + i); return;
+  }
   it.flores.push({ q: l.q, nome: l.nome, cor: l.cor, tipo: l.tipo || 'natural' });
   sincronizarFloresLegado(it);
   formFlorAberto = i; renderizarItens(); focarCampo('fl-nome-' + i);        // continua aberto para a próxima
@@ -1326,7 +1394,31 @@ function horarioTexto(){
   if(fim) return 'até às ' + fim;
   return '________';
 }
+/* Data só com dia e mês: o ano é o atual (ou o próximo, se o dia já passou há mais de 30 dias) */
+function aoDigitarData(el){
+  var d = el.value.replace(/\D/g, '').slice(0, 4);
+  el.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+  var iso = '';
+  if(d.length === 4){
+    var dia = +d.slice(0, 2), mes = +d.slice(2, 4), hoje = new Date(), ano = hoje.getFullYear();
+    var ok = function(a){ var t = new Date(a, mes - 1, dia); return mes >= 1 && mes <= 12 && dia >= 1 && t.getMonth() === mes - 1 && t.getDate() === dia; };
+    if(ok(ano)){
+      var t = new Date(ano, mes - 1, dia);
+      if(t < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 30) && ok(ano + 1)) ano++;
+      iso = ano + '-' + (mes < 10 ? '0' : '') + mes + '-' + (dia < 10 ? '0' : '') + dia;
+    }
+  }
+  document.getElementById('dped').value = iso;
+  atualizarDiaSemana();
+}
+function sincronizarDataTxt(){
+  var h = document.getElementById('dped'), t = document.getElementById('dped-txt'); if(!h || !t) return;
+  var p = (h.value || '').split('-');
+  var txt = p.length === 3 ? p[2] + '/' + p[1] : '';
+  if(h.value || document.activeElement !== t) t.value = txt;
+}
 function atualizarDiaSemana(){
+  sincronizarDataTxt();
   var data = valorCampo('dped'), campo = document.getElementById('diasem');
   if(!data){ campo.value = ''; return; }
   var partes = data.split('-');
@@ -1956,8 +2048,8 @@ function seloImpresso(p){
   var st = p.state || {}; if(!st.impressoEm) return '';
   var igual = conteudoDoPedido(st) === st.impressoHash;
   return igual
-    ? '<span class="selo-imp" title="Impresso em ' + new Date(st.impressoEm).toLocaleString('pt-BR') + '">🖨️ Impresso</span>'
-    : '<span class="selo-imp alt" title="Foi impresso em ' + new Date(st.impressoEm).toLocaleString('pt-BR') + ' e alterado depois">⚠️ Impresso, mas alterado</span>';
+    ? '<span class="selo-imp" title="Impresso em ' + new Date(st.impressoEm).toLocaleString('pt-BR') + '">🖨️ Impresso <b class="selo-x" title="A impressão deu erro? Clique para desmarcar" onclick="desmarcarImpresso(' + p.id + ')">✕</b></span>'
+    : '<span class="selo-imp alt" title="Foi impresso em ' + new Date(st.impressoEm).toLocaleString('pt-BR') + ' e alterado depois">⚠️ Impresso, mas alterado <b class="selo-x" title="Clique para desmarcar" onclick="desmarcarImpresso(' + p.id + ')">✕</b></span>';
 }
 function marcarImpressoAgora(){
   if(!pedidoAbertoId) return;
@@ -1969,6 +2061,15 @@ function marcarImpressoAgora(){
   atualizarEstadoNaNuvem(p, campos).then(function(st){ aplicarEstadoDaNuvem(p, st); atualizarTelasDosPedidos(); }).catch(function(){});
 }
 window.addEventListener('beforeprint', marcarImpressoAgora);
+/* O navegador marca "impresso" ao abrir a impressão, mesmo se a impressora der erro: aqui dá pra desfazer */
+function desmarcarImpresso(id){
+  var p = historico.find(function(x){ return x.id === (id || pedidoAbertoId); }); if(!p || !(p.state && p.state.impressoEm)){ mostrarToast('Este pedido não está marcado como impresso'); return; }
+  var campos = { impressoEm: null, impressoHash: null };
+  Object.assign(p.state, campos);
+  salvarHistoricoLocal(); atualizarTelasDosPedidos();
+  atualizarEstadoNaNuvem(p, campos).then(function(st){ aplicarEstadoDaNuvem(p, st); atualizarTelasDosPedidos(); }).catch(function(){});
+  mostrarToast('↩ Pedido #' + (p.num || '') + ' desmarcado: não consta mais como impresso');
+}
 function atualizarTelasDosPedidos(){ salvarHistoricoLocal(); renderizarHistorico(); renderizarFinalizados(); atualizarContadorConferir(); }
 
 var sincronizandoAgora = false;
@@ -2322,8 +2423,13 @@ function renderizarHistorico(){
   if(!ativos.length){ container.innerHTML = '<div class="hist-empty">Nenhum pedido salvo ainda.</div>'; return; }
   var modo = valorCampo('hist-ordenar') || 'recente';
   var lista = ativos.slice();
-  if(modo === 'data-asc') lista.sort(function(a, b){ return (a.data || '').localeCompare(b.data || ''); });
-  else if(modo === 'data-desc') lista.sort(function(a, b){ return (b.data || '').localeCompare(a.data || ''); });
+  /* ordem por data e, no mesmo dia, pelo horário (sem data ou sem horário vai pro fim) */
+  var chaveEntrega = function(p){
+    var st = p.state || {};
+    return (p.data || st.dped || '9999-99-99') + ' ' + (st.hor_ini || st.hor_fim || '99:99') + ' ' + (st.hor_fim || '99:99');
+  };
+  if(modo === 'data-asc') lista.sort(function(a, b){ return chaveEntrega(a).localeCompare(chaveEntrega(b)); });
+  else if(modo === 'data-desc') lista.sort(function(a, b){ return chaveEntrega(b).localeCompare(chaveEntrega(a)); });
   container.innerHTML =
     '<div class="hist-hdr"><span>Nº</span><span>Cliente</span><span>Data</span><span>Total</span><span>Ações</span></div>'
     + lista.map(function(p){ return linhaHistoricoHtml(p, false); }).join('');
@@ -2386,6 +2492,7 @@ function resetarComanda(semPerguntar){
   atualizarVisibilidadeEntregador();
   atualizarVisibilidadeFormaPagamentoEntrega();
   document.getElementById('dped').value = '';           // data começa vazia: precisa ser escolhida
+  document.getElementById('dped-txt').value = '';
   var anonimoEl = document.getElementById('e-anonimo'); if(anonimoEl) anonimoEl.checked = false;
   atualizarDiaSemana();
   definirNumeroPedido(proximoNumeroLocal());
@@ -2626,7 +2733,10 @@ function montarFolhaDaComanda(){
     var linhaCobranca = tudoPago
       ? '<div style="font-size:16px;font-weight:900;background:#000;color:#fff;padding:6px 12px;display:inline-block;margin-top:4px">✓ TUDO PAGO</div>'
       : '<div style="margin-top:4px">COBRAR: <span style="font-size:18px;font-weight:900;color:#c40000">R$ ' + formatarValor(faltaPagar) + '</span><br>'
-        + '<span style="font-size:12px;font-weight:700">Forma: ' + (formaPagamento ? formaPagamento.toUpperCase() : 'A definir') + '</span>'
+        + (formaPagamento === 'Cartão' ? '<div style="margin-top:4px;border:2.5px solid #000;padding:5px 10px;font-size:15px;font-weight:900;display:inline-block">💳 PAGAMENTO NO CARTÃO · LEVAR A MÁQUINA</div>'
+          : formaPagamento === 'Dinheiro' ? '<div style="margin-top:4px;border:2.5px solid #000;padding:5px 10px;font-size:15px;font-weight:900;display:inline-block">💵 PAGAMENTO EM DINHEIRO</div>'
+          : formaPagamento === 'Pix' ? '<div style="margin-top:4px;border:2.5px solid #000;padding:5px 10px;font-size:15px;font-weight:900;display:inline-block">📲 PAGAMENTO NO PIX</div>'
+          : '<span style="font-size:12px;font-weight:700">Forma: ' + (formaPagamento ? formaPagamento.toUpperCase() : 'A definir') + '</span>')
         + (trocoOpcao === 'sim' && valorCampo('troco-val') ? '<br><span style="font-size:12px">Troco para R$ ' + formatarValor(parseFloat(valorCampo('troco-val'))) + '</span>' : '')
         + (trocoOpcao === 'perguntar' ? '<br><span style="font-size:12px">Perguntar sobre troco</span>' : '')
       + '</div>';
@@ -2724,7 +2834,11 @@ function montarFolhaDaComanda(){
       + '<hr class="tm-sep">'
       + '<div><b>Produto(s):</b> ' + itensPedido.map(function(i){ return (i.q > 1 ? i.q + 'x ' : '') + T(i.n); }).join(', ') + '</div>'
       + (tudoPago ? '<div class="tm-inv">✓ TUDO PAGO</div>'
-        : '<div class="tm-box">COBRAR R$ ' + formatarValor(faltaPagar) + '<br><span style="font-size:11px">' + T(formaPagamento ? formaPagamento.toUpperCase() : 'A definir') + '</span></div>')
+        : '<div class="tm-box">COBRAR R$ ' + formatarValor(faltaPagar) + '<br><span style="font-size:11px">' + T(formaPagamento ? formaPagamento.toUpperCase() : 'A definir') + '</span></div>'
+          + (formaPagamento === 'Cartão' ? '<div class="tm-inv">PAGAMENTO NO CARTÃO<br>LEVAR A MÁQUINA</div>'
+            : formaPagamento === 'Dinheiro' ? '<div class="tm-inv">PAGAMENTO EM DINHEIRO</div>'
+            : formaPagamento === 'Pix' ? '<div class="tm-inv">PAGAMENTO NO PIX</div>' : '')
+          + (formaPagamento === 'Dinheiro' ? (trocoOpcao === 'sim' ? '<div class="tm-c tm-p">Troco p/ R$ ' + formatarValor(parseFloat(valorCampo('troco-val')) || 0) + '</div>' : trocoOpcao === 'perguntar' ? '<div class="tm-c tm-p">Perguntar troco</div>' : '') : ''))
       + '<div style="margin-top:6px">Saiu às: <span class="tm-ln" style="min-width:30mm"></span></div><div style="margin-top:6px">Entregador: <span class="tm-ln" style="min-width:36mm"></span></div>';
   }
   tHtml += '<div style="height:10mm"></div></div>';
