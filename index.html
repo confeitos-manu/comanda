@@ -478,6 +478,10 @@ body.imp-termica{background:#fff!important;margin:0!important;padding:0!importan
   .vfotos-grid{grid-template-columns:repeat(auto-fill,minmax(65px,1fr));gap:4px}
   .controle-saida{margin-top:5px!important;padding-top:4px!important}
   .aviso-contato{padding:2px 6px;font-size:10.5px}
+  /* só preto e branco puros: cinzas viram pontilhado/mancha na impressora */
+  .aviso-contato,.vfoto-img{background:#fff!important}
+  .vfoto-nome{border-top-color:#000!important}
+  #sheet *{text-shadow:none!important;box-shadow:none!important}
 }
 @media(max-width:1000px){
   .irow{grid-template-columns:52px 1fr 52px 82px 78px 28px}
@@ -590,7 +594,7 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab" onclick="irParaAba('final')">✅ Finalizados</button>
   <button class="ntab" onclick="window.open(URL_APP_CLIENTES,'_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
   <button class="ntab" id="bt-teste-aviso" onclick="testarAvisoCelular()" title="Manda um aviso de teste para o celular (app ntfy)">🔔 Testar aviso</button>
-  <span class="versao-app" title="Versão desta comanda">v09.13-q</span>
+  <span class="versao-app" title="Versão desta comanda">v09.13-r</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -2060,6 +2064,13 @@ function marcarImpressoAgora(){
   salvarHistoricoLocal();
   atualizarEstadoNaNuvem(p, campos).then(function(st){ aplicarEstadoDaNuvem(p, st); atualizarTelasDosPedidos(); }).catch(function(){});
 }
+window.addEventListener('beforeprint', function(){
+  /* se sobrou algo da impressão térmica (72 mm), tira antes de imprimir a folha A4 */
+  if(!window._imprimindoTermica){
+    document.body.classList.remove('imp-termica');
+    var sobra = document.getElementById('termica-page'); if(sobra) sobra.remove();
+  }
+});
 window.addEventListener('beforeprint', marcarImpressoAgora);
 /* O navegador marca "impresso" ao abrir a impressão, mesmo se a impressora der erro: aqui dá pra desfazer */
 function desmarcarImpresso(id){
@@ -2253,6 +2264,8 @@ window.addEventListener('resize', function(){ ajustarZoomComanda(); });
 
 function imprimirTermica(){
   montarFolhaDaComanda();
+  window._imprimindoTermica = true;
+  var velho = document.getElementById('termica-page'); if(velho) velho.remove();
   var st = document.createElement('style'); st.id = 'termica-page';
   document.head.appendChild(st);
   document.body.classList.add('imp-termica');
@@ -2262,6 +2275,7 @@ function imprimirTermica(){
   st.textContent = '@page{size:72mm ' + altMm + 'mm;margin:0}';
   var fim = function(){
     window.removeEventListener('afterprint', fim);
+    window._imprimindoTermica = false;
     document.body.classList.remove('imp-termica');
     var e = document.getElementById('termica-page'); if(e) e.remove();
   };
