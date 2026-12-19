@@ -245,6 +245,34 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .aviso-aberto-l .btn{padding:3px 12px;font-size:12px}
 .selo-x{margin-left:5px;cursor:pointer;padding:0 4px;border-radius:50%;opacity:.7}
 .selo-x:hover{opacity:1;background:rgba(0,0,0,.12)}
+.busca-lista{width:100%;margin:0 0 10px;font-size:13px;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px}
+.hist-nome{cursor:pointer;font-weight:700;text-decoration:underline dotted;text-underline-offset:3px}
+.hist-nome:hover{color:var(--rose,#b5546a)}
+.receb-box{margin-top:14px;padding:10px 12px;border:1.5px dashed var(--border);border-radius:12px;background:#fffaf5}
+.receb-tit{font-weight:800;font-size:13px;margin-bottom:8px}.receb-tit span{font-weight:500;font-size:11.5px;color:var(--muted)}
+.receb-row{display:grid;grid-template-columns:78px 1fr 120px 34px;gap:7px;margin-bottom:7px;align-items:center}
+.receb-row input,.receb-row select{font-size:13px;padding:7px 9px;width:100%}
+.receb-x{border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;height:34px}
+.receb-vazio{font-size:12px;color:var(--muted);margin-bottom:8px}
+.hoje-topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:6px}
+.hoje-nav{display:flex;gap:6px;align-items:center}.hoje-nav input{width:84px;text-align:center;font-size:14px;padding:7px}
+.hoje-sem{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.hoje-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.hoje-card{border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;background:#fffdfb}
+.hoje-card-t{font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px}
+.hoje-card-v{font-size:22px;font-weight:900;margin-bottom:6px}
+.hoje-linha{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:2px 0}
+.verde{color:var(--green)}.vermelho{color:var(--red);font-style:normal}
+.hoje-ped{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--border);font-size:13px}
+.balcao-form{display:grid;grid-template-columns:2fr 1fr 1.2fr 110px auto;gap:8px;margin-bottom:12px;align-items:center}
+.balcao-form input,.balcao-form select{width:100%;font-size:13px;padding:8px 10px}
+.balcao-item{border:1px solid var(--border);border-radius:10px;padding:9px 12px;margin-bottom:8px}
+.balcao-topo{display:flex;justify-content:space-between;font-size:14px}
+.balcao-sub{font-size:12px;margin:4px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.balcao-rec{background:#f4ece6;border-radius:8px;padding:1px 8px}
+.balcao-btns{display:flex;gap:6px}.balcao-btns .btn{padding:4px 12px;font-size:12px}
+.balcao-aviso{background:#fff4d6;border:1px solid #e0a800;border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:8px}
+@media(max-width:700px){.balcao-form{grid-template-columns:1fr 1fr}.balcao-form #bal-desc{grid-column:1 / -1}.hoje-ped{grid-template-columns:1fr}}
 .conta-falta{border-bottom:none;font-weight:900;color:var(--red)}
 .conta-falta b{font-size:17px;color:var(--red)}
 .pg-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px}
@@ -460,7 +488,7 @@ body.imp-termica>*{display:none!important}
 body.imp-termica>#termica{display:block!important}
 body.imp-termica{background:#fff!important;margin:0!important;padding:0!important}
 @media print{
-  #sheet{zoom:1!important;width:auto!important;display:flex!important;flex-direction:column;justify-content:flex-start}
+  #sheet{width:auto!important;display:flex!important;flex-direction:column;justify-content:flex-start}
   #sheet>*{width:100%}
   body{background:#fff}
   .app{padding:0;max-width:100%}
@@ -483,6 +511,21 @@ body.imp-termica{background:#fff!important;margin:0!important;padding:0!importan
   .vfoto-nome{border-top-color:#000!important}
   #sheet *{text-shadow:none!important;box-shadow:none!important}
 }
+/* cópia da folha usada para gerar a imagem de impressão (mesmas regras do @media print) */
+#sim-print{position:fixed;left:-10000px;top:0;width:748px;background:#fff;color:#000;display:flex;flex-direction:column}
+#sim-print>*{width:100%}
+#sim-print .via{font-size:10.5px}
+#sim-print .vh{padding:4px 7px}
+#sim-print .vh-l,#sim-print .vh-r{line-height:1.4}
+#sim-print .vtable td{height:18px;padding:2px 5px}
+#sim-print .checklist-box{padding:5px 6px;margin-top:4px}
+#sim-print .checklist-box .citem{padding:1px 0}
+#sim-print .vdeliv{font-size:11px;line-height:1.85;padding:6px 10px}
+#sim-print .vdeliv-campo{margin-bottom:3px}
+#sim-print .vfotos{padding:4px 7px}
+#sim-print .vfotos-grid{grid-template-columns:repeat(auto-fill,minmax(65px,1fr));gap:4px}
+#sim-print .controle-saida{margin-top:5px!important;padding-top:4px!important}
+#sim-print .aviso-contato,#sim-print .vfoto-img{background:#fff!important}
 @media(max-width:1000px){
   .irow{grid-template-columns:52px 1fr 52px 82px 78px 28px}
   .irow .irow-col{grid-column:2 / -1;order:10}
@@ -592,9 +635,9 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab" onclick="irParaAba('prev')">5. Comanda</button>
   <button class="ntab" onclick="irParaAba('hist')">🏭 Produção</button>
   <button class="ntab" onclick="irParaAba('final')">✅ Finalizados</button>
-  <button class="ntab" onclick="window.open(URL_APP_CLIENTES,'_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
-  <button class="ntab" id="bt-teste-aviso" onclick="testarAvisoCelular()" title="Manda um aviso de teste para o celular (app ntfy)">🔔 Testar aviso</button>
-  <span class="versao-app" title="Versão desta comanda">v09.13-r</span>
+  <button class="ntab" onclick="irParaAba('hoje')">📊 Hoje</button>
+  <button class="ntab" onclick="window.open(URL_APP_CLIENTES+'#conferir','_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
+  <span class="versao-app" title="Versão desta comanda">v09.14-b</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -784,8 +827,13 @@ async function obterProximoNumeroDaNuvem(){
       <div class="conta-l"><span>+ Taxa de entrega</span><span class="conta-in">R$ <input id="taxa" type="number" min="0" step="0.01" value="0" oninput="sincronizarTaxaEntrega('taxa')"/></span></div>
       <div class="conta-l"><span>− Desconto</span><span class="conta-in">R$ <input id="desc" type="number" min="0" step="0.01" value="0" oninput="calcularTotais()"/></span></div>
       <div class="conta-l conta-total"><span>TOTAL</span><b id="totv">R$ 0,00</b></div>
-      <div class="conta-l"><span>− Sinal / já pago</span><span class="conta-in">R$ <input id="pago" type="number" min="0" step="0.01" value="0" oninput="calcularTotais()"/></span></div>
+      <div class="conta-l"><span>− Já recebido</span><span class="conta-in">R$ <input id="pago" type="number" value="0" readonly tabindex="-1" style="background:transparent;border-color:transparent"/></span></div>
       <div class="conta-l conta-falta"><span>❗ FALTA PAGAR</span><b id="faltav">R$ 0,00</b></div>
+    </div>
+    <div class="receb-box">
+      <div class="receb-tit">💰 Recebimentos <span>(sinal e pagamentos — cada um com a sua data)</span></div>
+      <div id="receb-lista"></div>
+      <button type="button" class="btn" onclick="adicionarRecebimento()">+ Adicionar recebimento</button>
     </div>
     <div class="r2" style="margin-top:14px">
       <div>
@@ -831,6 +879,7 @@ async function obterProximoNumeroDaNuvem(){
 
   <div class="acts no-print" style="margin-bottom:14px">
     <button class="btn btnp" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+    <button class="btn btnp" id="btn-imp-imagem" onclick="imprimirComoImagem()" title="Imprime a folha A4 como imagem de alta qualidade: evita as faixas e manchas">🖨 Imprimir A4 (sem faixas)</button>
     <button class="btn btnp" onclick="imprimirTermica()">🧾 Imprimir térmica 72mm</button>
     <button class="btn" id="btn-desmarcar-imp" onclick="desmarcarImpresso()" title="Se a impressora deu erro: tira a marca de impresso deste pedido">↩ Desmarcar impresso</button>
     <button class="btn btng" id="btn-concluir-comanda" onclick="concluirPedido('direto')" title="Salva este pedido e já abre um pedido em branco">✅ Concluir e novo pedido</button>
@@ -857,11 +906,14 @@ async function obterProximoNumeroDaNuvem(){
           <option value="recente">Mais recente primeiro</option>
           <option value="data-asc">Data de entrega ↑ (mais próxima primeiro)</option>
           <option value="data-desc">Data de entrega ↓ (mais distante primeiro)</option>
+          <option value="so-entrega">🚚 Só entregas (por data e horário)</option>
+          <option value="so-retirada">🛍️ Só retiradas (por data e horário)</option>
         </select>
         <button class="btn" style="font-size:11px;padding:6px 11px" onclick="exportarHistoricoCSV()">⬇ Exportar CSV</button>
         <button class="btn btnd" style="font-size:11px;padding:6px 11px" onclick="limparHistorico()">🗑 Limpar tudo</button>
       </div>
     </div>
+    <input type="text" id="hist-busca" class="busca-lista" placeholder="🔎 Buscar por nome ou nº do pedido" autocomplete="off" oninput="renderizarHistorico()"/>
     <div id="hist-lista"><div class="hist-empty">Nenhum pedido salvo ainda.</div></div>
   </div>
 </div>
@@ -871,7 +923,38 @@ async function obterProximoNumeroDaNuvem(){
   <div class="fc">
     <div class="ft">Pedidos entregues / finalizados</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Pedidos marcados como finalizados saem da lista principal do Histórico, mas continuam salvos aqui — nada é apagado.</div>
+    <input type="text" id="fin-busca" class="busca-lista" placeholder="🔎 Buscar por nome ou nº do pedido" autocomplete="off" oninput="renderizarFinalizados()"/>
     <div id="final-lista"><div class="hist-empty">Nenhum pedido finalizado ainda.</div></div>
+  </div>
+</div>
+
+<!-- ===== HOJE ===== -->
+<div id="hoje-pnl" class="pnl no-print">
+  <div class="fc">
+    <div class="hoje-topo">
+      <div class="ft" style="margin:0;border:none;padding:0">📊 Resumo do dia</div>
+      <div class="hoje-nav">
+        <button class="btn" onclick="mudarDiaHoje(-1)">◀</button>
+        <input id="hoje-data" type="text" inputmode="numeric" maxlength="5" placeholder="dd/mm" oninput="aoDigitarDataHoje(this)"/>
+        <button class="btn" onclick="mudarDiaHoje(1)">▶</button>
+        <button class="btn" onclick="irParaHoje()">Hoje</button>
+      </div>
+    </div>
+    <div id="hoje-sem" class="hoje-sem"></div>
+    <div id="hoje-cards" class="hoje-cards"></div>
+  </div>
+  <div class="fc"><div class="ft">🚚 Pedidos para entregar / retirar neste dia</div><div id="hoje-entregas"></div></div>
+  <div class="fc">
+    <div class="ft">🧾 Venda sem comanda</div>
+    <div class="balcao-form">
+      <input id="bal-desc" list="balcao-sug" type="text" placeholder="O que foi vendido? (catálogo ou escreva)" autocomplete="off" oninput="aoEscolherDescBalcao()"/>
+      <datalist id="balcao-sug"></datalist>
+      <input id="bal-valor" type="number" min="0" step="0.01" placeholder="Valor R$"/>
+      <input id="bal-receb" type="number" min="0" step="0.01" placeholder="Recebido R$ (vazio = tudo)"/>
+      <select id="bal-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>
+      <button class="btn btnp" onclick="lancarVendaBalcao()">Lançar venda</button>
+    </div>
+    <div id="balcao-lista"></div>
   </div>
 </div>
 
@@ -932,15 +1015,170 @@ var DIAS_DA_SEMANA = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Q
 /* =====================================================================
    NAVEGAÇÃO ENTRE ABAS
 ===================================================================== */
+
+/* =====================================================================
+   📊 HOJE: resumo do dia + venda sem comanda
+===================================================================== */
+var diaHoje = '';                 // dia mostrado (AAAA-MM-DD)
+var vendasBalcao = [];            // [{ id, d, desc, total, recs:[{d,v,f}], t, del }]
+var recebendoVendaId = null;
+var vendasNuvemOk = true;
+function isoDeId(id){ var n = Number(id); if(!n || n < 1e11) return ''; var d = new Date(n); return d.getFullYear() + '-' + dezDois(d.getMonth() + 1) + '-' + dezDois(d.getDate()); }
+function dataLonga(iso){ if(!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0] + ' · ' + diaDaSemanaDeData(iso); }
+function carregarVendasBalcaoLocal(){ try{ vendasBalcao = JSON.parse(localStorage.getItem('vendas_balcao') || '[]') || []; }catch(e){ vendasBalcao = []; } }
+function salvarVendasBalcaoLocal(){ try{ localStorage.setItem('vendas_balcao', JSON.stringify(vendasBalcao)); }catch(e){} }
+function juntarVendas(a, b){
+  var mapa = {};
+  (a || []).concat(b || []).forEach(function(v){ if(v && v.id && (!mapa[v.id] || (v.t || 0) >= (mapa[v.id].t || 0))) mapa[v.id] = v; });
+  return Object.keys(mapa).map(function(k){ return mapa[k]; });
+}
+async function sincronizarVendasNuvem(){
+  try{
+    var linhas = await supabaseFetch('/rest/v1/config?chave=eq.vendas_balcao');
+    if(linhas === null){ vendasNuvemOk = false; return false; }
+    var nuvem = []; if(linhas.length){ try{ nuvem = JSON.parse(linhas[0].valor) || []; }catch(e){ nuvem = []; } }
+    vendasBalcao = juntarVendas(nuvem, vendasBalcao); salvarVendasBalcaoLocal();
+    var corpo = JSON.stringify({ valor: JSON.stringify(vendasBalcao) });
+    var r = linhas.length
+      ? await supabaseFetch('/rest/v1/config?chave=eq.vendas_balcao', { method: 'PATCH', body: corpo })
+      : await supabaseFetch('/rest/v1/config', { method: 'POST', body: JSON.stringify({ chave: 'vendas_balcao', valor: JSON.stringify(vendasBalcao) }) });
+    vendasNuvemOk = r !== null; return vendasNuvemOk;
+  }catch(e){ console.error('vendas na nuvem:', e); vendasNuvemOk = false; return false; }
+}
+function vendaTotalRecebido(v){ return somaRecebimentos(v.recs); }
+function vendasDoDia(iso){ return vendasBalcao.filter(function(v){ return !v.del && v.d === iso; }); }
+function recsDoPedido(p){
+  var s = p.state || {};
+  if(Array.isArray(s.recebimentos)) return s.recebimentos.map(function(r){ return { d: r.d || isoDeId(p.id), v: parseFloat(r.v) || 0, f: r.f || '' }; });
+  var pg = parseFloat(s.pago) || 0;
+  return pg > 0 ? [{ d: isoDeId(p.id), v: pg, f: '' }] : [];
+}
+function calcularResumoDia(iso){
+  var r = { vendidoPed: 0, nPed: 0, vendidoBal: 0, nBal: 0, recebido: 0, porForma: {}, entregas: [], faltaCobrar: 0, nEnt: 0, nRet: 0 };
+  historico.forEach(function(p){
+    if(isoDeId(p.id) === iso){ r.vendidoPed += p.total || 0; r.nPed++; }
+    recsDoPedido(p).forEach(function(c){ if(c.d === iso && c.v > 0){ r.recebido += c.v; var f = c.f || 'Sem forma'; r.porForma[f] = (r.porForma[f] || 0) + c.v; } });
+    var dEnt = p.data || (p.state && p.state.dped) || '';
+    if(dEnt === iso){
+      r.entregas.push(p);
+      if(String(p.tipo || (p.state && p.state.tipo_ent) || '').toUpperCase() === 'RETIRADA') r.nRet++; else r.nEnt++;
+      if(!p.finalizado) r.faltaCobrar += p.falta || 0;
+    }
+  });
+  vendasBalcao.forEach(function(v){
+    if(v.del) return;
+    if(v.d === iso){ r.vendidoBal += v.total || 0; r.nBal++; }
+    (v.recs || []).forEach(function(c){ if(c.d === iso && c.v > 0){ r.recebido += c.v; var f = c.f || 'Sem forma'; r.porForma[f] = (r.porForma[f] || 0) + c.v; } });
+  });
+  r.entregas.sort(function(a, b){ var sa = a.state || {}, sb = b.state || {}; return (sa.hor_ini || sa.hor_fim || '99:99').localeCompare(sb.hor_ini || sb.hor_fim || '99:99'); });
+  return r;
+}
+function renderizarHoje(){
+  if(!diaHoje) diaHoje = hojeISO();
+  var campo = document.getElementById('hoje-data');
+  if(campo && document.activeElement !== campo) campo.value = diaMesDeISO(diaHoje);
+  var sem = document.getElementById('hoje-sem'); if(sem) sem.textContent = dataLonga(diaHoje) + (diaHoje === hojeISO() ? ' (hoje)' : '');
+  var r = calcularResumoDia(diaHoje);
+  var vendidoTotal = r.vendidoPed + r.vendidoBal;
+  var formas = Object.keys(r.porForma).map(function(f){ return '<div class="hoje-linha"><span>' + escapeHTML(f) + '</span><b>' + formatarMoeda(r.porForma[f]) + '</b></div>'; }).join('') || '<div class="hoje-linha"><span>Nada recebido neste dia</span></div>';
+  document.getElementById('hoje-cards').innerHTML =
+    '<div class="hoje-card"><div class="hoje-card-t">🛒 Vendido no dia</div><div class="hoje-card-v">' + formatarMoeda(vendidoTotal) + '</div>'
+      + '<div class="hoje-linha"><span>' + r.nPed + ' pedido(s) com comanda</span><b>' + formatarMoeda(r.vendidoPed) + '</b></div>'
+      + '<div class="hoje-linha"><span>' + r.nBal + ' venda(s) sem comanda</span><b>' + formatarMoeda(r.vendidoBal) + '</b></div></div>'
+    + '<div class="hoje-card"><div class="hoje-card-t">💰 Recebido no dia</div><div class="hoje-card-v verde">' + formatarMoeda(r.recebido) + '</div>' + formas + '</div>'
+    + '<div class="hoje-card"><div class="hoje-card-t">🚚 Para entregar / retirar</div><div class="hoje-card-v">' + r.entregas.length + ' pedido(s)</div>'
+      + '<div class="hoje-linha"><span>' + r.nEnt + ' entrega(s) · ' + r.nRet + ' retirada(s)</span></div>'
+      + '<div class="hoje-linha"><span>Falta cobrar (não finalizados)</span><b class="vermelho">' + formatarMoeda(r.faltaCobrar) + '</b></div></div>';
+  var lista = document.getElementById('hoje-entregas');
+  lista.innerHTML = r.entregas.length ? r.entregas.map(function(p){
+    var s = p.state || {}, h = s.hor_ini ? (s.hor_ini + (s.hor_fim ? '–' + s.hor_fim : '')) : (s.hor_fim ? 'até ' + s.hor_fim : 'sem horário');
+    var tipo = String(p.tipo || s.tipo_ent || '').toUpperCase() === 'RETIRADA' ? '🛍️ Retirada' : '🚚 Entrega';
+    return '<div class="hoje-ped"><span><b>#' + escapeHTML(String(p.num || '')) + '</b> <a class="hist-nome" onclick="abrirComandaDoPedido(' + p.id + ')">' + escapeHTML(p.cliente || '') + '</a></span>'
+      + '<span>' + tipo + ' · ' + h + '</span>'
+      + '<span>' + formatarMoeda(p.total || 0) + (p.falta > 0 ? ' <em class="vermelho">falta ' + formatarMoeda(p.falta) + '</em>' : ' <em class="verde">✓ pago</em>') + (p.finalizado ? ' · ✅ finalizado' : '') + '</span></div>';
+  }).join('') : '<div class="hist-empty">Nenhum pedido para este dia.</div>';
+  renderizarVendasBalcao();
+}
+function mudarDiaHoje(delta){
+  var p = (diaHoje || hojeISO()).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + delta);
+  diaHoje = d.getFullYear() + '-' + dezDois(d.getMonth() + 1) + '-' + dezDois(d.getDate()); renderizarHoje();
+}
+function irParaHoje(){ diaHoje = hojeISO(); renderizarHoje(); }
+function aoDigitarDataHoje(el){
+  var d = el.value.replace(/\D/g, '').slice(0, 4);
+  el.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+  var iso = isoDeDiaMes(d); if(iso){ diaHoje = iso; renderizarHoje(); }
+}
+function renderizarVendasBalcao(){
+  var box = document.getElementById('balcao-lista'); if(!box) return;
+  var dl = document.getElementById('balcao-sug');
+  if(dl && !dl.children.length && typeof catalogo !== 'undefined' && catalogo.length){
+    dl.innerHTML = catalogo.filter(function(c){ return c.tipo !== 'inspiracao'; }).map(function(c){ return '<option value="' + escapeHTML(c.nome) + '"></option>'; }).join('');
+  }
+  var vs = vendasDoDia(diaHoje);
+  var aviso = vendasNuvemOk ? '' : '<div class="balcao-aviso">⚠️ Não consegui guardar na nuvem: as vendas ficam só neste aparelho por enquanto.</div>';
+  box.innerHTML = aviso + (vs.length ? vs.map(function(v){
+    var rec = vendaTotalRecebido(v), falta = Math.max(0, (v.total || 0) - rec);
+    var recs = (v.recs || []).map(function(c){ return '<span class="balcao-rec">' + diaMesDeISO(c.d) + ' · ' + formatarMoeda(c.v) + (c.f ? ' · ' + escapeHTML(c.f) : '') + '</span>'; }).join('');
+    var form = recebendoVendaId === v.id
+      ? '<div class="receb-row" style="margin-top:6px"><input id="bv-d" type="text" inputmode="numeric" maxlength="5" placeholder="dd/mm" value="' + diaMesDeISO(hojeISO()) + '" oninput="mascaraDiaMes(this)"/>'
+        + '<input id="bv-v" type="number" min="0" step="0.01" placeholder="Valor R$" value="' + (falta > 0 ? falta.toFixed(2) : '') + '"/>'
+        + '<select id="bv-f"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>'
+        + '<button type="button" class="btn btnp" onclick="confirmarRecebimentoVenda(' + v.id + ')">OK</button></div>'
+      : '';
+    return '<div class="balcao-item"><div class="balcao-topo"><b>' + escapeHTML(v.desc || 'Venda') + '</b><span>' + formatarMoeda(v.total || 0) + '</span></div>'
+      + '<div class="balcao-sub">' + (recs || '<span class="balcao-rec">sem recebimento</span>')
+      + (falta > 0 ? ' <b class="vermelho">falta ' + formatarMoeda(falta) + '</b>' : ' <b class="verde">✓ pago</b>') + '</div>'
+      + '<div class="balcao-btns">' + (falta > 0 ? '<button type="button" class="btn" onclick="abrirRecebimentoVenda(' + v.id + ')">+ Receber</button>' : '')
+      + '<button type="button" class="btn btnd" onclick="apagarVendaBalcao(' + v.id + ')">🗑</button></div>' + form + '</div>';
+  }).join('') : '<div class="hist-empty">Nenhuma venda sem comanda neste dia.</div>');
+}
+function mascaraDiaMes(el){ var d = el.value.replace(/\D/g, '').slice(0, 4); el.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; }
+function aoEscolherDescBalcao(){
+  var desc = valorCampo('bal-desc'), v = document.getElementById('bal-valor');
+  if(!v || v.value) return;
+  var c = (typeof catalogo !== 'undefined' ? catalogo : []).find(function(x){ return x.nome === desc; });
+  if(c && c.preco) v.value = c.preco;
+}
+async function lancarVendaBalcao(){
+  var desc = valorCampo('bal-desc').trim(), total = parseFloat(valorCampo('bal-valor')) || 0;
+  if(!desc){ mostrarToast('Escreva o que foi vendido'); document.getElementById('bal-desc').focus(); return; }
+  if(total <= 0){ mostrarToast('Coloque o valor da venda'); document.getElementById('bal-valor').focus(); return; }
+  var recTxt = valorCampo('bal-receb'), rec = recTxt === '' ? total : (parseFloat(recTxt) || 0);
+  var forma = valorCampo('bal-forma') || 'Pix';
+  var v = { id: Date.now(), d: diaHoje || hojeISO(), desc: desc, total: total, recs: rec > 0 ? [{ d: hojeISO(), v: rec, f: forma }] : [], t: Date.now() };
+  vendasBalcao.push(v); salvarVendasBalcaoLocal();
+  ['bal-desc', 'bal-valor', 'bal-receb'].forEach(function(id){ var e = document.getElementById(id); if(e) e.value = ''; });
+  renderizarHoje(); mostrarToast('🧾 Venda lançada');
+  await sincronizarVendasNuvem(); renderizarVendasBalcao();
+}
+function abrirRecebimentoVenda(id){ recebendoVendaId = (recebendoVendaId === id ? null : id); renderizarVendasBalcao(); }
+async function confirmarRecebimentoVenda(id){
+  var v = vendasBalcao.find(function(x){ return x.id === id; }); if(!v) return;
+  var val = parseFloat(valorCampo('bv-v')) || 0; if(val <= 0){ mostrarToast('Coloque o valor recebido'); return; }
+  var d = isoDeDiaMes(valorCampo('bv-d').replace(/\D/g, '')) || hojeISO();
+  (v.recs = v.recs || []).push({ d: d, v: val, f: valorCampo('bv-f') || 'Pix' }); v.t = Date.now();
+  recebendoVendaId = null; salvarVendasBalcaoLocal(); renderizarHoje();
+  await sincronizarVendasNuvem(); renderizarVendasBalcao();
+}
+async function apagarVendaBalcao(id){
+  if(!confirm('Apagar esta venda sem comanda?')) return;
+  var v = vendasBalcao.find(function(x){ return x.id === id; }); if(!v) return;
+  v.del = true; v.t = Date.now(); salvarVendasBalcaoLocal(); renderizarHoje();
+  await sincronizarVendasNuvem(); renderizarVendasBalcao();
+}
+carregarVendasBalcaoLocal();
+
 function irParaAba(aba){
   var pnlIt = document.getElementById('it-pnl'); if(aba !== 'it' && pnlIt && pnlIt.classList.contains('on')) confirmarManualPendente();
-  var abas = ['ped','it','ent','pgto','prev','hist','final'];
+  var abas = ['ped','it','ent','pgto','prev','hist','final','hoje'];
   var indice = abas.indexOf(aba);
   document.querySelectorAll('.ntab').forEach(function(botao, i){ botao.classList.toggle('on', i === indice); });
   document.querySelectorAll('.pnl').forEach(function(painel, i){ painel.classList.toggle('on', i === indice); });
-  var appEl = document.querySelector('.app'); if(appEl) appEl.classList.toggle('larga', aba === 'hist' || aba === 'final'); var emEtapa = (aba === 'ped' || aba === 'it' || aba === 'ent' || aba === 'pgto' || aba === 'prev'); if(appEl) appEl.classList.toggle('passos', emEtapa);
+  var appEl = document.querySelector('.app'); if(appEl) appEl.classList.toggle('larga', aba === 'hist' || aba === 'final' || aba === 'hoje'); var emEtapa = (aba === 'ped' || aba === 'it' || aba === 'ent' || aba === 'pgto' || aba === 'prev'); if(appEl) appEl.classList.toggle('passos', emEtapa);
   var faixa = document.getElementById('faixa-pedido'); if(faixa) faixa.classList.toggle('on', emEtapa); atualizarFaixaPedido();
   if(aba === 'prev') montarFolhaDaComanda();
+  if(aba === 'hoje'){ renderizarHoje(); sincronizarVendasNuvem().then(function(){ renderizarHoje(); }); }
   try{ renderizarChecklist(); }catch(e){}
 }
 
@@ -1750,6 +1988,61 @@ function calcularTotais(){
 }
 
 /* "Já está pago": o valor pago acompanha o total (mesmo se a taxa ou os itens mudarem depois) */
+/* =====================================================================
+   RECEBIMENTOS: cada pagamento com valor, data e forma (ex.: sinal hoje, resto amanhã)
+===================================================================== */
+var recebimentos = [];            // [{ d:'AAAA-MM-DD' (ou ''), v:número, f:'Pix'|'Dinheiro'|'Cartão' }]
+function dezDois(n){ return (n < 10 ? '0' : '') + n; }
+function hojeISO(){ var h = new Date(); return h.getFullYear() + '-' + dezDois(h.getMonth() + 1) + '-' + dezDois(h.getDate()); }
+function isoDeDiaMes(d4){
+  if(!d4 || d4.length !== 4) return '';
+  var dia = +d4.slice(0, 2), mes = +d4.slice(2, 4), hoje = new Date(), ano = hoje.getFullYear();
+  var ok = function(a){ var t = new Date(a, mes - 1, dia); return mes >= 1 && mes <= 12 && dia >= 1 && t.getMonth() === mes - 1 && t.getDate() === dia; };
+  if(!ok(ano)) return '';
+  if(new Date(ano, mes - 1, dia) < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 30) && ok(ano + 1)) ano++;
+  return ano + '-' + dezDois(mes) + '-' + dezDois(dia);
+}
+function diaMesDeISO(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; }
+function somaRecebimentos(lista){ return (lista || []).reduce(function(t, r){ return t + (parseFloat(r.v) || 0); }, 0); }
+function renderizarRecebimentos(){
+  var box = document.getElementById('receb-lista'); if(!box) return;
+  if(!recebimentos.length){ box.innerHTML = '<div class="receb-vazio">Nenhum recebimento ainda.</div>'; return; }
+  box.innerHTML = recebimentos.map(function(r, i){
+    var formas = ['Pix', 'Dinheiro', 'Cartão'];
+    return '<div class="receb-row">'
+      + '<input type="text" inputmode="numeric" maxlength="5" placeholder="dd/mm" value="' + diaMesDeISO(r.d) + '" oninput="aoDigitarDataReceb(' + i + ', this)" title="Data em que o dinheiro entrou"/>'
+      + '<input type="number" min="0" step="0.01" placeholder="Valor R$" value="' + (r.v === 0 || r.v === '' ? '' : r.v) + '" oninput="aoMudarRecebimento(' + i + ', \'v\', this.value)"/>'
+      + '<select onchange="aoMudarRecebimento(' + i + ', \'f\', this.value)"><option value="">Forma…</option>' + formas.map(function(f){ return '<option' + (r.f === f ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select>'
+      + '<button type="button" class="receb-x" title="Remover este recebimento" onclick="removerRecebimento(' + i + ')">✕</button>'
+      + '</div>';
+  }).join('');
+}
+function recalcularRecebimentos(){
+  var soma = somaRecebimentos(recebimentos);
+  var el = document.getElementById('pago'); if(el) el.value = soma > 0 ? (Math.round(soma * 100) / 100).toString() : '0';
+  calcularTotais(); atualizarUIPagamento(); atualizarFaixaPedido();
+}
+function aoDigitarDataReceb(i, el){
+  var d = el.value.replace(/\D/g, '').slice(0, 4);
+  el.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+  if(recebimentos[i]) recebimentos[i].d = isoDeDiaMes(d);
+}
+function aoMudarRecebimento(i, campo, valor){
+  if(!recebimentos[i]) return;
+  recebimentos[i][campo] = campo === 'v' ? (parseFloat(valor) || 0) : valor;
+  recalcularRecebimentos();
+}
+function adicionarRecebimento(){
+  var r = calcularFaltaPagar();
+  recebimentos.push({ d: hojeISO(), v: r.falta > 0 ? Math.round(r.falta * 100) / 100 : 0, f: modoPgto ? MODOS_PGTO[modoPgto] : '' });
+  renderizarRecebimentos(); recalcularRecebimentos();
+  try{ salvarPedidoAutomaticamente(); }catch(e){}
+}
+function removerRecebimento(i){
+  recebimentos.splice(i, 1);
+  renderizarRecebimentos(); recalcularRecebimentos();
+  try{ salvarPedidoAutomaticamente(); }catch(e){}
+}
 function aplicarModoPago(total){
   return;   // o valor já pago agora é sempre digitado (sinal); não é mais preenchido sozinho
   var el = document.getElementById('pago'); if(!el) return;
@@ -1926,7 +2219,7 @@ function capturarEstadoAtual(){
     dped: valorCampo('dped'), diasem: valorCampo('diasem'), tipo_ent: valorCampo('tipo-ent'),
     hor_ini: valorCampo('hor-ini'), hor_fim: valorCampo('hor-fim'), nped: valorCampo('nped'),
     obs: valorCampo('obs'),
-    taxa: valorCampo('taxa'), desc: valorCampo('desc'), pago: valorCampo('pago'), cpgto: valorCampo('cpgto'),
+    taxa: valorCampo('taxa'), desc: valorCampo('desc'), pago: valorCampo('pago'), recebimentos: recebimentos.map(function(r){ return { d: r.d || '', v: parseFloat(r.v) || 0, f: r.f || '' }; }), cpgto: valorCampo('cpgto'),
     troco: trocoOpcao, troco_val: valorCampo('troco-val'),
     e_recebe: valorCampo('e-recebe'), e_wpp: valorCampo('e-wpp'), e_end: valorCampo('e-end'), e_num: valorCampo('e-num'),
     e_bairro: valorCampo('e-bairro'), e_comp: valorCampo('e-comp'), e_obs: valorCampo('e-obs'),
@@ -1948,6 +2241,9 @@ function restaurarEstado(s){
   setValor('hor-ini', s.hor_ini); setValor('hor-fim', s.hor_fim); definirNumeroPedido(s.nped);
   setValor('obs', s.obs);
   setValor('taxa', s.taxa); setValor('taxa-rapida', s.taxa); setValor('desc', s.desc); setValor('pago', s.pago);
+  recebimentos = Array.isArray(s.recebimentos)
+    ? s.recebimentos.map(function(r){ return { d: r.d || '', v: parseFloat(r.v) || 0, f: r.f || '' }; })
+    : ((parseFloat(s.pago) || 0) > 0 ? [{ d: '', v: parseFloat(s.pago), f: '' }] : []);   // pedido antigo: o sinal vira o 1º recebimento
   var cpgtoEl = document.getElementById('cpgto'); if(cpgtoEl) cpgtoEl.value = s.cpgto || '';
   trocoOpcao = s.troco || ''; setValor('troco-val', s.troco_val); atualizarUITroco();
   setValor('e-recebe', s.e_recebe); setValor('e-wpp', s.e_wpp); setValor('e-end', s.e_end); setValor('e-num', s.e_num); atualizarBotaoSN();
@@ -1966,7 +2262,7 @@ function restaurarEstado(s){
     if(s.cpgto === 'Dinheiro') modoPgto = 'dinheiro'; else if(s.cpgto === 'Cartão') modoPgto = 'cartao'; else if(s.cpgto === 'Pix') modoPgto = 'pix';
   }
   var selP = document.getElementById('cpgto'); if(selP) selP.value = MODOS_PGTO[modoPgto] || '';
-  aplicarMascaraTelefones(); atualizarDiaSemana(); renderizarItens(); atualizarFaixaPedido(); atualizarUIPagamento();
+  aplicarMascaraTelefones(); atualizarDiaSemana(); renderizarItens(); renderizarRecebimentos(); recalcularRecebimentos();
 }
 
 function montarPedidoParaHistorico(){
@@ -2064,6 +2360,11 @@ function marcarImpressoAgora(){
   salvarHistoricoLocal();
   atualizarEstadoNaNuvem(p, campos).then(function(st){ aplicarEstadoDaNuvem(p, st); atualizarTelasDosPedidos(); }).catch(function(){});
 }
+window.addEventListener('beforeprint', function(){
+  window._imprimindoAgora = true;
+  var sh = document.getElementById('sheet'); if(sh){ sh.style.zoom = ''; sh.style.width = ''; }
+});
+window.addEventListener('afterprint', function(){ window._imprimindoAgora = false; try{ ajustarZoomComanda(); }catch(e){} });
 window.addEventListener('beforeprint', function(){
   /* se sobrou algo da impressão térmica (72 mm), tira antes de imprimir a folha A4 */
   if(!window._imprimindoTermica){
@@ -2223,7 +2524,7 @@ async function apagarPedido(id){
   }
 }
 function abaAtualDoApp(){
-  var abas = ['ped','it','ent','pgto','prev','hist','final'], botoes = document.querySelectorAll('.ntab'), atual = 'hist';
+  var abas = ['ped','it','ent','pgto','prev','hist','final','hoje'], botoes = document.querySelectorAll('.ntab'), atual = 'hist';
   botoes.forEach(function(b, i){ if(b.classList.contains('on') && abas[i]) atual = abas[i]; });
   return atual;
 }
@@ -2253,6 +2554,7 @@ document.addEventListener('keydown', function(e){
 function ajustarZoomComanda(){
   var sh = document.getElementById('sheet'); if(!sh) return;
   sh.style.zoom = ''; sh.style.width = '';
+  if(window._imprimindoAgora) return;     // na hora de imprimir, nada de zoom: o zoom quebrado deixa as linhas falhadas
   var pnl = document.getElementById('prev-pnl');
   if(!pnl || !pnl.classList.contains('on') || window.innerWidth < 1000) return;
   var h = sh.offsetHeight; if(!h) return;
@@ -2261,6 +2563,54 @@ function ajustarZoomComanda(){
   if(z < 0.99){ sh.style.zoom = z; }
 }
 window.addEventListener('resize', function(){ ajustarZoomComanda(); });
+
+/* Imprime a folha A4 como IMAGEM de alta resolução (evita faixas/manchas do Chrome com a impressora) */
+function carregarHtml2Canvas(){
+  return new Promise(function(ok, falha){
+    if(window.html2canvas) return ok(window.html2canvas);
+    var sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    sc.onload = function(){ window.html2canvas ? ok(window.html2canvas) : falha(new Error('html2canvas')); };
+    sc.onerror = function(){ falha(new Error('sem internet para carregar o gerador de imagem')); };
+    document.head.appendChild(sc);
+  });
+}
+async function imprimirComoImagem(){
+  var btn = document.getElementById('btn-imp-imagem'), rot = btn ? btn.textContent : '';
+  try{
+    if(btn){ btn.disabled = true; btn.textContent = '⏳ Preparando…'; }
+    montarFolhaDaComanda();
+    var h2c = await carregarHtml2Canvas();
+    var velho = document.getElementById('sim-print'); if(velho) velho.remove();
+    var cp = document.createElement('div'); cp.id = 'sim-print';
+    cp.innerHTML = document.getElementById('sheet').innerHTML;
+    document.body.appendChild(cp);
+    await new Promise(function(r){ setTimeout(r, 120); });
+    var canvas = await h2c(cp, { scale: 3, backgroundColor: '#ffffff', useCORS: true, logging: false });
+    cp.remove();
+    var png = canvas.toDataURL('image/png');
+    var fr = document.createElement('iframe');
+    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(fr);
+    var d = fr.contentWindow.document;
+    d.open();
+    d.write('<!doctype html><html><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:6mm}html,body{margin:0;padding:0;background:#fff}img{width:198mm;display:block}</style></head><body><img id="im" src="' + png + '"></body></html>');
+    d.close();
+    var imprimir = function(){
+      try{ marcarImpressoAgora(); }catch(e){}
+      fr.contentWindow.focus(); fr.contentWindow.print();
+      setTimeout(function(){ fr.remove(); }, 60000);
+    };
+    var im = d.getElementById('im');
+    if(im.complete) setTimeout(imprimir, 100); else im.onload = function(){ setTimeout(imprimir, 100); };
+  }catch(e){
+    var sobra = document.getElementById('sim-print'); if(sobra) sobra.remove();
+    mostrarToast('⚠️ Não consegui gerar a imagem (' + (e && e.message ? e.message : 'erro') + '). Usando a impressão normal.');
+    setTimeout(function(){ window.print(); }, 400);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = rot; }
+  }
+}
 
 function imprimirTermica(){
   montarFolhaDaComanda();
@@ -2345,7 +2695,7 @@ function linhaHistoricoHtml(p, visaoFinalizados){
   return '<div class="hist-row"' + estiloLinha + '>'
     + '<span style="font-weight:700">#' + p.num + '</span>'
     + '<span style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
-      + '<span>' + p.cliente + '<br><span style="font-size:11px;color:var(--muted)">' + p.tipo + '</span></span>'
+      + '<span><a class="hist-nome" title="Abrir a comanda deste pedido" onclick="abrirComandaDoPedido(' + p.id + ')">' + p.cliente + '</a><br><span style="font-size:11px;color:var(--muted)">' + p.tipo + '</span></span>'
       + '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">' + badgeStatus + seloImpresso(p) + '</span>'
     + '</span>'
     + '<span>' + dataFormatada + (p.data ? '<br><span style="font-size:10px;color:var(--muted);font-weight:400">' + diaDaSemanaDeData(p.data) + '</span>' : '') + '<br><span style="font-size:10.5px;font-weight:600">' + horarioTxt + '</span></span>'
@@ -2430,19 +2780,39 @@ function marcarPedidoFinalizado(id, valor){
   }).catch(function(){});
 }
 
+/* busca por nome (sem acento), nº do pedido ou telefone */
+function pedidoBateBusca(p, termo){
+  var t = semAcento(termo || '').trim(); if(!t) return true;
+  var num = String(p.num || '').replace(/^0+/, ''), tn = t.replace(/^#/, '').replace(/^0+/, '');
+  var tel = String((p.state && p.state.ctel) || '').replace(/\D/g, ''), td = t.replace(/\D/g, '');
+  if(/^#?\d+$/.test(t) && tn) return num.indexOf(tn) === 0 || num === tn;          // só números: nº do pedido
+  if(td.length >= 4 && tel.indexOf(td) >= 0) return true;
+  return semAcento(p.cliente || '').indexOf(t) >= 0;
+}
+function abrirComandaDoPedido(id){
+  var p = historico.find(function(x){ return x.id === id; }); if(!p) return;
+  restaurarEstado(p.state); pedidoAbertoId = p.id; irParaAba('prev');
+}
 function renderizarHistorico(){
   var container = document.getElementById('hist-lista');
   if(!container) return;
   var ativos = historico.filter(function(p){ return !p.finalizado; });
   if(!ativos.length){ container.innerHTML = '<div class="hist-empty">Nenhum pedido salvo ainda.</div>'; return; }
+  var termoBusca = valorCampo('hist-busca');
+  ativos = ativos.filter(function(p){ return pedidoBateBusca(p, termoBusca); });
+  if(!ativos.length){ container.innerHTML = '<div class="hist-empty">Nenhum pedido encontrado para “' + escapeHTML(termoBusca) + '”.</div>'; return; }
   var modo = valorCampo('hist-ordenar') || 'recente';
   var lista = ativos.slice();
+  var tipoDe = function(p){ return String(p.tipo || (p.state && p.state.tipo_ent) || 'ENTREGA').toUpperCase(); };
+  if(modo === 'so-entrega') lista = lista.filter(function(p){ return tipoDe(p) !== 'RETIRADA'; });
+  if(modo === 'so-retirada') lista = lista.filter(function(p){ return tipoDe(p) === 'RETIRADA'; });
+  if(!lista.length){ container.innerHTML = '<div class="hist-empty">Nenhum pedido de ' + (modo === 'so-retirada' ? 'retirada' : 'entrega') + ' em aberto.</div>'; return; }
   /* ordem por data e, no mesmo dia, pelo horário (sem data ou sem horário vai pro fim) */
   var chaveEntrega = function(p){
     var st = p.state || {};
     return (p.data || st.dped || '9999-99-99') + ' ' + (st.hor_ini || st.hor_fim || '99:99') + ' ' + (st.hor_fim || '99:99');
   };
-  if(modo === 'data-asc') lista.sort(function(a, b){ return chaveEntrega(a).localeCompare(chaveEntrega(b)); });
+  if(modo === 'data-asc' || modo === 'so-entrega' || modo === 'so-retirada') lista.sort(function(a, b){ return chaveEntrega(a).localeCompare(chaveEntrega(b)); });
   else if(modo === 'data-desc') lista.sort(function(a, b){ return chaveEntrega(b).localeCompare(chaveEntrega(a)); });
   container.innerHTML =
     '<div class="hist-hdr"><span>Nº</span><span>Cliente</span><span>Data</span><span>Total</span><span>Ações</span></div>'
@@ -2454,6 +2824,9 @@ function renderizarFinalizados(){
   if(!container) return;
   var finalizados = historico.filter(function(p){ return !!p.finalizado; });
   if(!finalizados.length){ container.innerHTML = '<div class="hist-empty">Nenhum pedido finalizado ainda.</div>'; return; }
+  var termoFin = valorCampo('fin-busca');
+  finalizados = finalizados.filter(function(p){ return pedidoBateBusca(p, termoFin); });
+  if(!finalizados.length){ container.innerHTML = '<div class="hist-empty">Nenhum pedido encontrado para “' + escapeHTML(termoFin) + '”.</div>'; return; }
   finalizados.sort(function(a, b){ return (b.data || '').localeCompare(a.data || ''); });
   container.innerHTML =
     '<div class="hist-hdr"><span>Nº</span><span>Cliente</span><span>Data</span><span>Total</span><span>Ações</span></div>'
@@ -2492,7 +2865,8 @@ function limparHistorico(){ if(!confirm('Limpar todo o histórico?')) return; hi
 ===================================================================== */
 function resetarComanda(semPerguntar){
   if(semPerguntar !== true && !confirm('Limpar toda a comanda e começar novo pedido?')) return;
-  itensPedido = []; trocoOpcao = ''; modoPgto = ''; pedidoAbertoId = null; versaoBase = '';
+  itensPedido = []; trocoOpcao = ''; modoPgto = ''; pedidoAbertoId = null; versaoBase = ''; recebimentos = [];
+  setTimeout(function(){ renderizarRecebimentos(); recalcularRecebimentos(); }, 0);
   setTimeout(atualizarAvisoDoCliente, 0);
   setTimeout(atualizarCampoRemetente, 0);
   ['cnome', 'ctel', 'vai-cartao', 'id-cartao', 'remetente', 'presenteado',
@@ -3192,6 +3566,7 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
     }catch(e2){}
   }
 })();
+try{ renderizarRecebimentos(); }catch(e){}
 </script>
 <div id="termica"></div>
 </body>
