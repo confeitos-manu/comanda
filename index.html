@@ -254,6 +254,29 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .receb-row input,.receb-row select{font-size:13px;padding:7px 9px;width:100%}
 .receb-x{border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;height:34px}
 .receb-vazio{font-size:12px;color:var(--muted);margin-bottom:8px}
+/* ===== COMPACTO: tudo cabe na tela sem rolar (notebook, janela baixa) ===== */
+@media(min-width:1000px){
+  .app.passos #pgto-pnl .fc{display:grid;grid-template-columns:minmax(300px,480px) 1fr;column-gap:26px;align-items:start}
+  .app.passos #pgto-pnl .fc > .ft{grid-column:1 / -1}
+  .app.passos #pgto-pnl .fc > .conta{grid-column:1;grid-row:2 / span 4;max-width:none}
+  .app.passos #pgto-pnl .fc > .r2,.app.passos #pgto-pnl .fc > #troco-box,.app.passos #pgto-pnl .fc > #res-pgto{grid-column:2}
+  .app.passos #pgto-pnl .fc > .r2{margin-top:0!important}
+}
+@media(min-width:1000px) and (max-height:780px){
+  .app{padding:8px 14px}
+  .nav{margin-bottom:7px;padding:3px}
+  .ntab{padding:6px 6px}
+  .faixa-pedido{margin-bottom:6px;padding:4px 12px;gap:12px}
+  .fp-num{flex-direction:row;gap:6px;padding:3px 12px;min-width:0}
+  .fp-num b{font-size:20px}
+  .fp-det{margin-top:0;font-size:11.5px}
+  .fp-cli{font-size:14.5px}
+  .app.passos .fc{padding:7px 12px;margin-bottom:6px}
+  .ft{margin-bottom:5px;padding-bottom:3px}
+  .conta-l{padding:4px 2px}
+  .acts{margin-top:2px}
+  .checklist-pedido{margin-bottom:5px!important}
+}
 .modo-simples .so-dono{display:none!important}
 #bt-modo{margin-left:auto;padding:4px 10px;opacity:.75}
 .hoje-topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:6px}
@@ -642,7 +665,7 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab so-dono" onclick="irParaAba('hoje')">📊 Hoje</button>
   <button class="ntab so-dono" onclick="window.open(URL_APP_CLIENTES+'#conferir','_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
   <button class="ntab" id="bt-modo" onclick="alternarModoDono()" title="Modo dono (PIN)">🔒</button>
-  <span class="versao-app" title="Versão desta comanda">v09.14-f</span>
+  <span class="versao-app" title="Versão desta comanda">v09.14-g</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
