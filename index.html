@@ -254,6 +254,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .receb-row input,.receb-row select{font-size:13px;padding:7px 9px;width:100%}
 .receb-x{border:1px solid var(--border);background:#fff;border-radius:8px;cursor:pointer;height:34px}
 .receb-vazio{font-size:12px;color:var(--muted);margin-bottom:8px}
+.modo-simples .so-dono{display:none!important}
+#bt-modo{margin-left:auto;padding:4px 10px;opacity:.75}
 .hoje-topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:6px}
 .hoje-nav{display:flex;gap:6px;align-items:center}.hoje-nav input{width:84px;text-align:center;font-size:14px;padding:7px}
 .hoje-sem{font-size:12.5px;color:var(--muted);margin-bottom:10px}
@@ -263,6 +265,8 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .hoje-card-v{font-size:22px;font-weight:900;margin-bottom:6px}
 .hoje-linha{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:2px 0}
 .verde{color:var(--green)}.vermelho{color:var(--red);font-style:normal}
+.hoje-venda{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid var(--border);font-size:13.5px}.hoje-venda small{color:var(--muted)}.hoje-venda-total{border-bottom:none;font-size:14.5px;padding-top:9px}
+.hoje-receb-linha{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hoje-receb-linha input{width:110px;font-size:13px;padding:6px 8px}.hoje-receb-linha select{font-size:13px;padding:6px 8px}.hoje-recebido{font-size:12px;color:var(--muted);width:100%}
 .hoje-ped{display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--border);font-size:13px}
 .balcao-form{display:grid;grid-template-columns:2fr 1fr 1.2fr 110px auto;gap:8px;margin-bottom:12px;align-items:center}
 .balcao-form input,.balcao-form select{width:100%;font-size:13px;padding:8px 10px}
@@ -635,9 +639,10 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab" onclick="irParaAba('prev')">5. Comanda</button>
   <button class="ntab" onclick="irParaAba('hist')">🏭 Produção</button>
   <button class="ntab" onclick="irParaAba('final')">✅ Finalizados</button>
-  <button class="ntab" onclick="irParaAba('hoje')">📊 Hoje</button>
-  <button class="ntab" onclick="window.open(URL_APP_CLIENTES+'#conferir','_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
-  <span class="versao-app" title="Versão desta comanda">v09.14-b</span>
+  <button class="ntab so-dono" onclick="irParaAba('hoje')">📊 Hoje</button>
+  <button class="ntab so-dono" onclick="window.open(URL_APP_CLIENTES+'#conferir','_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
+  <button class="ntab" id="bt-modo" onclick="alternarModoDono()" title="Modo dono (PIN)">🔒</button>
+  <span class="versao-app" title="Versão desta comanda">v09.14-f</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -827,13 +832,8 @@ async function obterProximoNumeroDaNuvem(){
       <div class="conta-l"><span>+ Taxa de entrega</span><span class="conta-in">R$ <input id="taxa" type="number" min="0" step="0.01" value="0" oninput="sincronizarTaxaEntrega('taxa')"/></span></div>
       <div class="conta-l"><span>− Desconto</span><span class="conta-in">R$ <input id="desc" type="number" min="0" step="0.01" value="0" oninput="calcularTotais()"/></span></div>
       <div class="conta-l conta-total"><span>TOTAL</span><b id="totv">R$ 0,00</b></div>
-      <div class="conta-l"><span>− Já recebido</span><span class="conta-in">R$ <input id="pago" type="number" value="0" readonly tabindex="-1" style="background:transparent;border-color:transparent"/></span></div>
+      <div class="conta-l"><span>− Sinal / já pago</span><span class="conta-in"><input id="pago-data" type="text" inputmode="numeric" maxlength="5" placeholder="dd/mm" title="Data em que recebeu" oninput="aoDigitarDataSinal(this)" style="width:64px;text-align:center;margin-right:8px;font-size:13px"/>R$ <input id="pago" type="number" min="0" step="0.01" value="0" oninput="aoMudarSinal()"/></span></div>
       <div class="conta-l conta-falta"><span>❗ FALTA PAGAR</span><b id="faltav">R$ 0,00</b></div>
-    </div>
-    <div class="receb-box">
-      <div class="receb-tit">💰 Recebimentos <span>(sinal e pagamentos — cada um com a sua data)</span></div>
-      <div id="receb-lista"></div>
-      <button type="button" class="btn" onclick="adicionarRecebimento()">+ Adicionar recebimento</button>
     </div>
     <div class="r2" style="margin-top:14px">
       <div>
@@ -909,8 +909,8 @@ async function obterProximoNumeroDaNuvem(){
           <option value="so-entrega">🚚 Só entregas (por data e horário)</option>
           <option value="so-retirada">🛍️ Só retiradas (por data e horário)</option>
         </select>
-        <button class="btn" style="font-size:11px;padding:6px 11px" onclick="exportarHistoricoCSV()">⬇ Exportar CSV</button>
-        <button class="btn btnd" style="font-size:11px;padding:6px 11px" onclick="limparHistorico()">🗑 Limpar tudo</button>
+        <button class="btn so-dono" style="font-size:11px;padding:6px 11px" onclick="exportarHistoricoCSV()">⬇ Exportar CSV</button>
+        <button class="btn btnd so-dono" style="font-size:11px;padding:6px 11px" onclick="limparHistorico()">🗑 Limpar tudo</button>
       </div>
     </div>
     <input type="text" id="hist-busca" class="busca-lista" placeholder="🔎 Buscar por nome ou nº do pedido" autocomplete="off" oninput="renderizarHistorico()"/>
@@ -943,6 +943,7 @@ async function obterProximoNumeroDaNuvem(){
     <div id="hoje-sem" class="hoje-sem"></div>
     <div id="hoje-cards" class="hoje-cards"></div>
   </div>
+  <div class="fc"><div class="ft">🛒 O que foi vendido neste dia</div><div id="hoje-vendidos"></div></div>
   <div class="fc"><div class="ft">🚚 Pedidos para entregar / retirar neste dia</div><div id="hoje-entregas"></div></div>
   <div class="fc">
     <div class="ft">🧾 Venda sem comanda</div>
@@ -1053,6 +1054,7 @@ function recsDoPedido(p){
   var pg = parseFloat(s.pago) || 0;
   return pg > 0 ? [{ d: isoDeId(p.id), v: pg, f: '' }] : [];
 }
+function faltaEfetiva(p){ return Math.max(0, Math.round(((p.total || 0) - somaRecebimentos(recsDoPedido(p))) * 100) / 100); }
 function calcularResumoDia(iso){
   var r = { vendidoPed: 0, nPed: 0, vendidoBal: 0, nBal: 0, recebido: 0, porForma: {}, entregas: [], faltaCobrar: 0, nEnt: 0, nRet: 0 };
   historico.forEach(function(p){
@@ -1062,7 +1064,7 @@ function calcularResumoDia(iso){
     if(dEnt === iso){
       r.entregas.push(p);
       if(String(p.tipo || (p.state && p.state.tipo_ent) || '').toUpperCase() === 'RETIRADA') r.nRet++; else r.nEnt++;
-      if(!p.finalizado) r.faltaCobrar += p.falta || 0;
+      if(!p.finalizado) r.faltaCobrar += faltaEfetiva(p);
     }
   });
   vendasBalcao.forEach(function(v){
@@ -1089,15 +1091,50 @@ function renderizarHoje(){
     + '<div class="hoje-card"><div class="hoje-card-t">🚚 Para entregar / retirar</div><div class="hoje-card-v">' + r.entregas.length + ' pedido(s)</div>'
       + '<div class="hoje-linha"><span>' + r.nEnt + ' entrega(s) · ' + r.nRet + ' retirada(s)</span></div>'
       + '<div class="hoje-linha"><span>Falta cobrar (não finalizados)</span><b class="vermelho">' + formatarMoeda(r.faltaCobrar) + '</b></div></div>';
+  var vend = [];
+  historico.forEach(function(p){ if(isoDeId(p.id) === diaHoje) vend.push({ t: p.id, html: '<span><b>#' + escapeHTML(String(p.num || '')) + '</b> <a class="hist-nome" onclick="abrirComandaDoPedido(' + p.id + ')">' + escapeHTML(p.cliente || 'Sem nome') + '</a> <small>· com comanda</small></span><b>' + formatarMoeda(p.total || 0) + '</b>' }); });
+  vendasDoDia(diaHoje).forEach(function(v){ vend.push({ t: v.id, html: '<span>🧾 ' + escapeHTML(v.desc || 'Venda') + ' <small>· sem comanda</small></span><b>' + formatarMoeda(v.total || 0) + '</b>' }); });
+  vend.sort(function(a, b){ return a.t - b.t; });
+  document.getElementById('hoje-vendidos').innerHTML = vend.length
+    ? vend.map(function(x){ return '<div class="hoje-venda">' + x.html + '</div>'; }).join('') + '<div class="hoje-venda hoje-venda-total"><span>Total</span><b>' + formatarMoeda(vendidoTotal) + '</b></div>'
+    : '<div class="hist-empty">Nenhuma venda neste dia.</div>';
   var lista = document.getElementById('hoje-entregas');
   lista.innerHTML = r.entregas.length ? r.entregas.map(function(p){
     var s = p.state || {}, h = s.hor_ini ? (s.hor_ini + (s.hor_fim ? '–' + s.hor_fim : '')) : (s.hor_fim ? 'até ' + s.hor_fim : 'sem horário');
     var tipo = String(p.tipo || s.tipo_ent || '').toUpperCase() === 'RETIRADA' ? '🛍️ Retirada' : '🚚 Entrega';
     return '<div class="hoje-ped"><span><b>#' + escapeHTML(String(p.num || '')) + '</b> <a class="hist-nome" onclick="abrirComandaDoPedido(' + p.id + ')">' + escapeHTML(p.cliente || '') + '</a></span>'
       + '<span>' + tipo + ' · ' + h + '</span>'
-      + '<span>' + formatarMoeda(p.total || 0) + (p.falta > 0 ? ' <em class="vermelho">falta ' + formatarMoeda(p.falta) + '</em>' : ' <em class="verde">✓ pago</em>') + (p.finalizado ? ' · ✅ finalizado' : '') + '</span></div>';
+      + '<span>' + formatarMoeda(p.total || 0) + (p.finalizado ? ' · ✅ finalizado' : '') + '</span>'
+      + linhaRecebimentoPedido(p) + '</div>';
   }).join('') : '<div class="hist-empty">Nenhum pedido para este dia.</div>';
   renderizarVendasBalcao();
+}
+function linhaRecebimentoPedido(p){
+  var ef = faltaEfetiva(p);
+  var feitos = recsDoPedido(p).filter(function(c){ return c.v > 0; }).map(function(c){ return formatarMoeda(c.v) + (c.f ? ' ' + escapeHTML(c.f) : '') + (c.d ? ' (' + diaMesDeISO(c.d) + ')' : ''); }).join(' + ');
+  var resumo = feitos ? '<div class="hoje-recebido">Recebido: ' + feitos + '</div>' : '';
+  if(ef <= 0) return '<div class="hoje-receb-linha"><b class="verde">✓ pago</b>' + resumo + '</div>';
+  var rotulo = p.finalizado ? 'Finalizado: quanto foi pago?' : 'Falta ' + formatarMoeda(ef) + ' — recebeu?';
+  return '<div class="hoje-receb-linha"><span class="vermelho">' + rotulo + '</span>'
+    + '<input id="rv-' + p.id + '" type="number" min="0" step="0.01" value="' + ef.toFixed(2) + '"/>'
+    + '<select id="rf-' + p.id + '"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>'
+    + '<button type="button" class="btn btnp" onclick="registrarRecebidoPedido(' + p.id + ')">OK, recebido</button>' + resumo + '</div>';
+}
+async function registrarRecebidoPedido(id){
+  var p = historico.find(function(x){ return x.id === id; }); if(!p) return;
+  var v = parseFloat(valorCampo('rv-' + id)) || 0; if(v <= 0){ mostrarToast('Digite o valor recebido'); return; }
+  var dia = diaHoje > hojeISO() ? hojeISO() : (diaHoje || hojeISO());
+  var recs = recsDoPedido(p); recs.push({ d: dia, v: v, f: valorCampo('rf-' + id) || '' });
+  var soma = Math.round(somaRecebimentos(recs) * 100) / 100;
+  var campos = { recebimentos: recs, pago: String(soma) };
+  Object.assign(p.state = p.state || {}, campos); p.falta = faltaEfetiva(p);
+  salvarHistoricoLocal(); atualizarTelasDosPedidos(); renderizarHoje();
+  mostrarToast('💰 Recebido R$ ' + v.toFixed(2).replace('.', ',') + ' no pedido #' + (p.num || ''));
+  try{
+    var st = await atualizarEstadoNaNuvem(p, campos);
+    await supabaseFetch('/rest/v1/pedidos?id=eq.' + p.id, { method: 'PATCH', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ falta: p.falta }) });
+    aplicarEstadoDaNuvem(p, st); atualizarTelasDosPedidos(); renderizarHoje();
+  }catch(e){ console.error('recebido na nuvem:', e); mostrarToast('⚠️ Salvei neste aparelho, mas não consegui na nuvem'); }
 }
 function mudarDiaHoje(delta){
   var p = (diaHoje || hojeISO()).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + delta);
@@ -1169,7 +1206,22 @@ async function apagarVendaBalcao(id){
 }
 carregarVendasBalcaoLocal();
 
+/* ===== Modo dono x modo simples (PIN só esconde botões; não é segurança de verdade) ===== */
+var PIN_DONO = '2580';   // para trocar o PIN, mude este número e envie o arquivo de novo
+function modoDono(){ try{ return localStorage.getItem('modo_dono') === '1'; }catch(e){ return false; } }
+function aplicarModo(){
+  var dono = modoDono();
+  document.body.classList.toggle('modo-simples', !dono);
+  var b = document.getElementById('bt-modo'); if(b){ b.textContent = dono ? '🔓 Bloquear' : '🔒'; b.title = dono ? 'Voltar ao modo simples' : 'Entrar como dono (PIN)'; }
+}
+function alternarModoDono(){
+  if(modoDono()){ try{ localStorage.setItem('modo_dono', '0'); }catch(e){} aplicarModo(); irParaAba('ped'); mostrarToast('🔒 Modo simples ligado'); return; }
+  var pin = prompt('PIN do dono:'); if(pin === null) return;
+  if(String(pin).trim() === PIN_DONO){ try{ localStorage.setItem('modo_dono', '1'); }catch(e){} aplicarModo(); mostrarToast('🔓 Modo dono ligado'); }
+  else mostrarToast('PIN errado');
+}
 function irParaAba(aba){
+  if(!modoDono() && aba === 'hoje') aba = 'ped';
   var pnlIt = document.getElementById('it-pnl'); if(aba !== 'it' && pnlIt && pnlIt.classList.contains('on')) confirmarManualPendente();
   var abas = ['ped','it','ent','pgto','prev','hist','final','hoje'];
   var indice = abas.indexOf(aba);
@@ -2005,43 +2057,25 @@ function isoDeDiaMes(d4){
 function diaMesDeISO(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; }
 function somaRecebimentos(lista){ return (lista || []).reduce(function(t, r){ return t + (parseFloat(r.v) || 0); }, 0); }
 function renderizarRecebimentos(){
-  var box = document.getElementById('receb-lista'); if(!box) return;
-  if(!recebimentos.length){ box.innerHTML = '<div class="receb-vazio">Nenhum recebimento ainda.</div>'; return; }
-  box.innerHTML = recebimentos.map(function(r, i){
-    var formas = ['Pix', 'Dinheiro', 'Cartão'];
-    return '<div class="receb-row">'
-      + '<input type="text" inputmode="numeric" maxlength="5" placeholder="dd/mm" value="' + diaMesDeISO(r.d) + '" oninput="aoDigitarDataReceb(' + i + ', this)" title="Data em que o dinheiro entrou"/>'
-      + '<input type="number" min="0" step="0.01" placeholder="Valor R$" value="' + (r.v === 0 || r.v === '' ? '' : r.v) + '" oninput="aoMudarRecebimento(' + i + ', \'v\', this.value)"/>'
-      + '<select onchange="aoMudarRecebimento(' + i + ', \'f\', this.value)"><option value="">Forma…</option>' + formas.map(function(f){ return '<option' + (r.f === f ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select>'
-      + '<button type="button" class="receb-x" title="Remover este recebimento" onclick="removerRecebimento(' + i + ')">✕</button>'
-      + '</div>';
-  }).join('');
+  var el = document.getElementById('pago-data'); if(el) el.value = recebimentos.length ? diaMesDeISO(recebimentos[0].d) : '';
 }
 function recalcularRecebimentos(){
   var soma = somaRecebimentos(recebimentos);
   var el = document.getElementById('pago'); if(el) el.value = soma > 0 ? (Math.round(soma * 100) / 100).toString() : '0';
   calcularTotais(); atualizarUIPagamento(); atualizarFaixaPedido();
 }
-function aoDigitarDataReceb(i, el){
-  var d = el.value.replace(/\D/g, '').slice(0, 4);
-  el.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
-  if(recebimentos[i]) recebimentos[i].d = isoDeDiaMes(d);
+/* O sinal é um valor só, com a data em que foi recebido */
+function aoMudarSinal(){
+  var v = parseFloat(valorCampo('pago')) || 0, campo = document.getElementById('pago-data');
+  if(v > 0 && campo && !campo.value){ campo.value = diaMesDeISO(hojeISO()); }
+  var d = campo ? isoDeDiaMes(campo.value.replace(/\D/g, '')) : '';
+  recebimentos = v > 0 ? [{ d: d, v: v, f: (recebimentos[0] && recebimentos[0].f) || '' }] : [];
+  calcularTotais();
 }
-function aoMudarRecebimento(i, campo, valor){
-  if(!recebimentos[i]) return;
-  recebimentos[i][campo] = campo === 'v' ? (parseFloat(valor) || 0) : valor;
-  recalcularRecebimentos();
-}
-function adicionarRecebimento(){
-  var r = calcularFaltaPagar();
-  recebimentos.push({ d: hojeISO(), v: r.falta > 0 ? Math.round(r.falta * 100) / 100 : 0, f: modoPgto ? MODOS_PGTO[modoPgto] : '' });
-  renderizarRecebimentos(); recalcularRecebimentos();
-  try{ salvarPedidoAutomaticamente(); }catch(e){}
-}
-function removerRecebimento(i){
-  recebimentos.splice(i, 1);
-  renderizarRecebimentos(); recalcularRecebimentos();
-  try{ salvarPedidoAutomaticamente(); }catch(e){}
+function aoDigitarDataSinal(el){
+  var dg = el.value.replace(/\D/g, '').slice(0, 4);
+  el.value = dg.length > 2 ? dg.slice(0, 2) + '/' + dg.slice(2) : dg;
+  if(recebimentos[0]) recebimentos[0].d = isoDeDiaMes(dg);
 }
 function aplicarModoPago(total){
   return;   // o valor já pago agora é sempre digitado (sinal); não é mais preenchido sozinho
@@ -2707,7 +2741,7 @@ function linhaHistoricoHtml(p, visaoFinalizados){
         + '<button onclick="imprimirPedido(' + p.id + ')">🖨</button>'
         + '<button title="Imprimir na térmica 72mm" onclick="imprimirPedido(' + p.id + ',true)">🧾</button>'
         + '<button onclick="editarPedido(' + p.id + ')">✏️</button>'
-        + '<button onclick="apagarPedido(' + p.id + ')" style="color:var(--red)">🗑</button>'
+        + '<button class="so-dono" onclick="apagarPedido(' + p.id + ')" style="color:var(--red)">🗑</button>'
         + (p.state && p.state.ctel
           ? '<a class="btn-wpp-mini" href="https://wa.me/55' + ((p.state.ctel || '').replace(/[^0-9]/g, '')) + '" target="_blank">💬 WhatsApp</a>'
           : '')
@@ -3567,6 +3601,7 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
   }
 })();
 try{ renderizarRecebimentos(); }catch(e){}
+aplicarModo();
 </script>
 <div id="termica"></div>
 </body>
