@@ -49,7 +49,7 @@ body{
   .app.passos #ent-pnl > .fc:first-child{grid-column:1;grid-row:1}
   .app.passos #ent-pnl #card-ent-dados{grid-column:2;grid-row:1 / span 2}
   .app.passos #ent-pnl #card-ent-pgto{grid-column:1;grid-row:2}
-  .app.passos #ent-pnl #retirada-aviso{grid-column:2;grid-row:1}
+  .app.passos #ent-pnl #retirada-aviso{grid-column:1;grid-row:2}
   .app.passos .fc{padding:10px 14px;margin-bottom:8px}
   /* 5. Comanda: barra compacta em cima (botões + copiar resumo) e a folha na largura toda.
         Loja + controle à esquerda, via do entregador ao lado: tudo visível sem rolar a toa. */
@@ -277,6 +277,11 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
   .acts{margin-top:2px}
   .checklist-pedido{margin-bottom:5px!important}
 }
+@media(min-width:1000px){
+  .faixa-pedido .fp-info{display:flex;align-items:baseline;gap:12px;overflow:hidden;white-space:nowrap}
+  .faixa-pedido .fp-det{overflow:hidden;text-overflow:ellipsis}
+  .app.na-comanda #checklist-pedido{display:none!important}   /* a própria folha já tem o checklist */
+}
 .modo-simples .so-dono{display:none!important}
 #bt-modo{margin-left:auto;padding:4px 10px;opacity:.75}
 .hoje-topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:6px}
@@ -440,16 +445,22 @@ input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-
 .vtable .vr{text-align:right;font-weight:700}
 .vtable .tlbl{text-align:right;font-weight:900;font-size:14px}
 .vtable .tvr{text-align:right;font-weight:900;font-size:14px}
-.tudo-pago-box{background:#000;color:#fff;font-size:14px;font-weight:900;text-align:center;padding:6px 8px;letter-spacing:.05em}
+.tudo-pago-box{background:#fff;color:#000;border:2.5px solid #000;font-size:11px;font-weight:900;text-align:center;padding:4px 6px;letter-spacing:.03em}
+.vh-destaque{line-height:1.25!important;text-align:right}
+.vh-dia{font-size:15px;font-weight:900}.vh-data{font-size:13px;font-weight:700}.vh-hora{font-size:16px;font-weight:900;margin-top:2px}
+.obs-bloco{margin-top:5px;padding-top:3px;border-top:1px solid #000}
+.obs-tit{font-size:8.5px;font-weight:900;letter-spacing:.06em}
 
 .checklist-box{border:1.5px solid #000;padding:9px 10px;font-size:11.5px;margin-top:8px}
 .checklist-box .ctit{font-weight:900;font-size:12.5px;text-transform:uppercase;margin-bottom:6px;text-align:center;border-bottom:1px solid #000;padding-bottom:5px}
 .checklist-box .citem{display:flex;align-items:center;gap:6px;padding:3px 0;line-height:1.4}
-.cbox{width:13px;height:13px;border:1.5px solid #000;flex-shrink:0;display:inline-block}
+.cbox{width:16px;height:16px;border:2px solid #000;flex-shrink:0;display:inline-block}
+.checklist-box .cdet{font-size:8.5px;font-weight:700;line-height:1.2}
+.checklist-box .cassina{margin-top:7px;padding-top:6px;border-top:1px solid #000;font-size:9.5px;font-weight:700;grid-column:1 / -1}
 .controle-saida{break-inside:avoid;page-break-inside:avoid}
 .aviso-contato{
-  font-size:12px;font-weight:700;color:#000;background:#f2f2f2;border:1.5px solid #000;
-  border-radius:5px;padding:4px 9px;display:inline-block;
+  font-size:14px;font-weight:900;color:#000;background:#f2f2f2;border:3px double #000;line-height:1.25;text-align:center;
+  border-radius:6px;padding:6px 10px;display:block;margin:2px 0 6px;text-transform:uppercase;letter-spacing:.2px;
 }
 
 .vdeliv{padding:12px 16px;font-size:14px;line-height:2.6;color:#000}
@@ -532,7 +543,7 @@ body.imp-termica{background:#fff!important;margin:0!important;padding:0!importan
   .vfotos{padding:4px 7px}
   .vfotos-grid{grid-template-columns:repeat(auto-fill,minmax(65px,1fr));gap:4px}
   .controle-saida{margin-top:5px!important;padding-top:4px!important}
-  .aviso-contato{padding:2px 6px;font-size:10.5px}
+  .aviso-contato{padding:3px 6px;font-size:11.5px;margin:1px 0 4px}
   /* só preto e branco puros: cinzas viram pontilhado/mancha na impressora */
   .aviso-contato,.vfoto-img{background:#fff!important}
   .vfoto-nome{border-top-color:#000!important}
@@ -665,7 +676,7 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab so-dono" onclick="irParaAba('hoje')">📊 Hoje</button>
   <button class="ntab so-dono" onclick="window.open(URL_APP_CLIENTES+'#conferir','_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
   <button class="ntab" id="bt-modo" onclick="alternarModoDono()" title="Modo dono (PIN)">🔒</button>
-  <span class="versao-app" title="Versão desta comanda">v09.14-g</span>
+  <span class="versao-app" title="Versão desta comanda">v09.14-p</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -855,7 +866,8 @@ async function obterProximoNumeroDaNuvem(){
       <div class="conta-l"><span>+ Taxa de entrega</span><span class="conta-in">R$ <input id="taxa" type="number" min="0" step="0.01" value="0" oninput="sincronizarTaxaEntrega('taxa')"/></span></div>
       <div class="conta-l"><span>− Desconto</span><span class="conta-in">R$ <input id="desc" type="number" min="0" step="0.01" value="0" oninput="calcularTotais()"/></span></div>
       <div class="conta-l conta-total"><span>TOTAL</span><b id="totv">R$ 0,00</b></div>
-      <div class="conta-l"><span>− Sinal / já pago</span><span class="conta-in"><input id="pago-data" type="text" inputmode="numeric" maxlength="5" placeholder="dd/mm" title="Data em que recebeu" oninput="aoDigitarDataSinal(this)" style="width:64px;text-align:center;margin-right:8px;font-size:13px"/>R$ <input id="pago" type="number" min="0" step="0.01" value="0" oninput="aoMudarSinal()"/></span></div>
+      <input id="pago" type="hidden" value="0"/>
+      <div id="receb-linhas"></div>
       <div class="conta-l conta-falta"><span>❗ FALTA PAGAR</span><b id="faltav">R$ 0,00</b></div>
     </div>
     <div class="r2" style="margin-top:14px">
@@ -892,19 +904,11 @@ async function obterProximoNumeroDaNuvem(){
 <!-- ===== 5. COMANDA (visualização e impressão) ===== -->
 <div id="prev-pnl" class="pnl">
   <div class="prev-lado no-print">
-  <div class="wpp-header no-print">
-    <div>
-      <div class="wpp-header-title">📱 Pronto pra confirmar com o cliente?</div>
-      <div class="wpp-header-sub">Copia o resumo formatado e cola direto na conversa do WhatsApp</div>
-    </div>
-    <button class="btn btn-wpp btn-wpp-lg" onclick="copiarResumoWhatsApp()">Copiar resumo</button>
-  </div>
-
-  <div class="acts no-print" style="margin-bottom:14px">
+  <div class="acts no-print" style="margin-bottom:10px">
+    <button class="btn btn-wpp" onclick="copiarResumoWhatsApp()" title="Copia o resumo formatado para colar na conversa do WhatsApp">📱 Copiar resumo</button>
     <button class="btn btnp" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
     <button class="btn btnp" id="btn-imp-imagem" onclick="imprimirComoImagem()" title="Imprime a folha A4 como imagem de alta qualidade: evita as faixas e manchas">🖨 Imprimir A4 (sem faixas)</button>
     <button class="btn btnp" onclick="imprimirTermica()">🧾 Imprimir térmica 72mm</button>
-    <button class="btn" id="btn-desmarcar-imp" onclick="desmarcarImpresso()" title="Se a impressora deu erro: tira a marca de impresso deste pedido">↩ Desmarcar impresso</button>
     <button class="btn btng" id="btn-concluir-comanda" onclick="concluirPedido('direto')" title="Salva este pedido e já abre um pedido em branco">✅ Concluir e novo pedido</button>
     <span style="font-size:12px;color:var(--green)" id="auto-saved-msg"></span>
   </div>
@@ -1245,12 +1249,13 @@ function alternarModoDono(){
 }
 function irParaAba(aba){
   if(!modoDono() && aba === 'hoje') aba = 'ped';
+  try{ confirmarAdicionalPendente(); }catch(e){}
   var pnlIt = document.getElementById('it-pnl'); if(aba !== 'it' && pnlIt && pnlIt.classList.contains('on')) confirmarManualPendente();
   var abas = ['ped','it','ent','pgto','prev','hist','final','hoje'];
   var indice = abas.indexOf(aba);
   document.querySelectorAll('.ntab').forEach(function(botao, i){ botao.classList.toggle('on', i === indice); });
   document.querySelectorAll('.pnl').forEach(function(painel, i){ painel.classList.toggle('on', i === indice); });
-  var appEl = document.querySelector('.app'); if(appEl) appEl.classList.toggle('larga', aba === 'hist' || aba === 'final' || aba === 'hoje'); var emEtapa = (aba === 'ped' || aba === 'it' || aba === 'ent' || aba === 'pgto' || aba === 'prev'); if(appEl) appEl.classList.toggle('passos', emEtapa);
+  var appEl = document.querySelector('.app'); if(appEl) appEl.classList.toggle('larga', aba === 'hist' || aba === 'final' || aba === 'hoje'); if(appEl) appEl.classList.toggle('na-comanda', aba === 'prev'); var emEtapa = (aba === 'ped' || aba === 'it' || aba === 'ent' || aba === 'pgto' || aba === 'prev'); if(appEl) appEl.classList.toggle('passos', emEtapa);
   var faixa = document.getElementById('faixa-pedido'); if(faixa) faixa.classList.toggle('on', emEtapa); atualizarFaixaPedido();
   if(aba === 'prev') montarFolhaDaComanda();
   if(aba === 'hoje'){ renderizarHoje(); sincronizarVendasNuvem().then(function(){ renderizarHoje(); }); }
@@ -1295,7 +1300,7 @@ function atualizarFaixaPedido(){
   if(dt){ var p = dt.split('-'); dados.push(p[2] + '/' + p[1] + (diaDaSemanaDeData(dt) ? ' (' + diaDaSemanaDeData(dt) + ')' : '')); }
   var hi = valorCampo('hor-ini'), hf = valorCampo('hor-fim');
   if(hi) dados.push('⏰ ' + hi + (hf ? ' até ' + hf : ''));
-  if(!pedidoPodeSalvar()) dados.push('📝 rascunho — salva ao preencher o nome ou o WhatsApp');
+  if(!pedidoPodeSalvar()) dados.push('📝 rascunho');
   var det = document.getElementById('fp-det'); if(det) det.textContent = dados.join('  ·  ');
   var tot = document.getElementById('fp-total'); if(tot){ try{ tot.textContent = formatarMoeda(calcularFaltaPagar().total); }catch(e){} }
   try{ renderizarChecklist(); atualizarUIPagamento(); }catch(e){}
@@ -1306,7 +1311,7 @@ function pendenciasDoPedido(){
   var p = [], ent = valorCampo('tipo-ent') !== 'RETIRADA';
   if(!pedidoPodeSalvar()) p.push({ rot: 'Cliente', msg: 'Falta o nome ou o WhatsApp do cliente', aba: 'ped', campo: 'cnome', bloqueia: true });
   if(!itensPedido.some(function(it){ return (it.n || '').trim(); })) p.push({ rot: 'Itens', msg: 'Falta adicionar os itens', aba: 'it', campo: 'rapido-nome', bloqueia: true });
-  if(!valorCampo('dped')) p.push({ rot: 'Data', msg: 'Falta a data de entrega', aba: 'ped', campo: 'dped-txt', bloqueia: true });
+  if(!valorCampo('dped')) p.push({ rot: 'Data de entrega', msg: 'Falta a data de entrega', aba: 'ped', campo: 'dped-txt', bloqueia: true });
   var r = calcularFaltaPagar();
   if(r.total > 0 && r.falta > 0 && !modoPgto) p.push({ rot: 'Pagamento', msg: 'Sem lembrete de como cobrar o restante', aba: 'pgto', campo: null, bloqueia: false });
   if(ent && !valorCampo('e-end').trim()) p.push({ rot: 'Endereço', msg: 'Falta o endereço da entrega', aba: 'ent', campo: 'e-end', bloqueia: false });
@@ -1704,6 +1709,14 @@ function descreverItemNatural(item){
   if(emb) desc += ' (embalagem ' + emb.toLowerCase() + ')';
   return desc;
 }
+function horaCurta(h){ var m = String(h || '').match(/^(\d{1,2}):(\d{2})/); if(!m) return h || ''; return m[1].padStart(2, '0') + 'h' + (m[2] !== '00' ? m[2] : ''); }
+function horarioDestaque(){
+  var ini = valorCampo('hor-ini'), fim = valorCampo('hor-fim');
+  if(ini && fim) return horaCurta(ini) + ' às ' + horaCurta(fim);
+  if(ini) return 'a partir das ' + horaCurta(ini);
+  if(fim) return 'até às ' + horaCurta(fim);
+  return 'HORÁRIO: ________';
+}
 function horarioTexto(){
   var ini = valorCampo('hor-ini'), fim = valorCampo('hor-fim');
   if(ini && fim) return ini + ' até às ' + fim;
@@ -1964,7 +1977,7 @@ function renderizarItens(){
         + '<div><label class="subcampo-lbl">Qtd</label><input type="number" class="subcampo" id="ad-qtd-' + i + '" value="1" min="1" oninput="atualizarPreviaAdicional(' + i + ')"/></div>'
         + '<div><label class="subcampo-lbl">Unit. (R$)</label><input type="number" class="subcampo" id="ad-unit-' + i + '" value="0" min="0" step="0.01" oninput="atualizarPreviaAdicional(' + i + ')"/></div>'
         + '<div><label class="subcampo-lbl">Total</label><div id="ad-total-' + i + '" style="font-weight:700;font-size:13px;padding:5px 0">R$ 0,00</div></div>'
-        + '<div style="display:flex;gap:5px"><button class="btn btnp" style="padding:6px 10px;font-size:11px" onclick="confirmarAdicionalInline(' + i + ')">OK</button><button class="btn" style="padding:6px 10px;font-size:11px" onclick="fecharFormularioAdicional()">✕</button></div>'
+        + '<div style="display:flex;gap:5px"><button class="btn btnp" style="padding:6px 12px;font-size:15px;font-weight:800" title="Salvar este e adicionar mais um" onclick="confirmarAdicionalInline(' + i + ', true)">+</button><button class="btn" style="padding:6px 10px;font-size:11px" title="Cancelar" onclick="fecharFormularioAdicional()">✕</button></div>'
       + '</div>';
     }else{
       adicionaisHtml += '<button class="btn" style="font-size:11px;padding:4px 10px;margin-bottom:8px" onclick="abrirFormularioAdicional(' + i + ')">+ adicional embutido neste item</button>';
@@ -2021,16 +2034,34 @@ function atualizarPreviaAdicional(i){
   var totalEl = document.getElementById('ad-total-' + i);
   if(totalEl) totalEl.textContent = formatarMoeda(qtd * unit);
 }
-function confirmarAdicionalInline(i){
+function confirmarAdicionalInline(i, outro){
   var nome = valorCampo('ad-nome-' + i).trim();
-  if(!nome){ document.getElementById('ad-nome-' + i).focus(); return; }
+  if(!nome){ if(outro){ var en = document.getElementById('ad-nome-' + i); if(en) en.focus(); } else { fecharFormularioAdicional(); } return; }
   var qtd = parseInt(valorCampo('ad-qtd-' + i)) || 1;
   var unit = parseFloat(valorCampo('ad-unit-' + i)) || 0;
   if(!itensPedido[i].adicionais) itensPedido[i].adicionais = [];
   itensPedido[i].adicionais.push({ nome: nome, qtd: qtd, valorUnit: unit, valor: qtd * unit });
-  formularioAdicionalAberto = null;
+  formularioAdicionalAberto = outro ? i : null;
   renderizarItens();
+  if(outro) setTimeout(function(){ var el = document.getElementById('ad-nome-' + i); if(el) el.focus(); }, 30);
 }
+/* Sem botão OK: o adicional digitado é salvo sozinho ao sair do formulário (ou ao trocar de aba) */
+function confirmarAdicionalPendente(){
+  if(formularioAdicionalAberto !== null) confirmarAdicionalInline(formularioAdicionalAberto, false);
+}
+document.addEventListener('focusout', function(ev){
+  var caixa = ev.target && ev.target.closest ? ev.target.closest('.adicional-form') : null;
+  if(!caixa) return;
+  setTimeout(function(){
+    if(!document.hasFocus() || caixa.contains(document.activeElement)) return;
+    if(formularioAdicionalAberto !== null && document.body.contains(caixa)) confirmarAdicionalPendente();
+  }, 0);
+});
+document.addEventListener('keydown', function(ev){
+  if(ev.key !== 'Enter' || !ev.target || !ev.target.closest || !ev.target.closest('.adicional-form')) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if(formularioAdicionalAberto !== null) confirmarAdicionalInline(formularioAdicionalAberto, true);
+}, true);
 function removerAdicionalDoItem(i, j){
   itensPedido[i].adicionais.splice(j, 1);
   renderizarItens();
@@ -2080,25 +2111,49 @@ function isoDeDiaMes(d4){
 function diaMesDeISO(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] : ''; }
 function somaRecebimentos(lista){ return (lista || []).reduce(function(t, r){ return t + (parseFloat(r.v) || 0); }, 0); }
 function renderizarRecebimentos(){
-  var el = document.getElementById('pago-data'); if(el) el.value = recebimentos.length ? diaMesDeISO(recebimentos[0].d) : '';
+  var box = document.getElementById('receb-linhas'); if(!box) return;
+  var n = Math.max(1, recebimentos.length), html = '';
+  for(var i = 0; i < n; i++){
+    var r = recebimentos[i] || { d: '', v: 0 };
+    html += '<div class="conta-l"><span>' + (i === 0 ? '− Sinal / já pago' : '− Pagamento ' + (i + 1)) + '</span><span class="conta-in">'
+      + '<input type="text" inputmode="numeric" maxlength="5" placeholder="dd/mm" title="Data em que recebeu" value="' + diaMesDeISO(r.d) + '" oninput="aoDigitarDataReceb(' + i + ', this)" style="width:64px;text-align:center;margin-right:8px;font-size:13px"/>'
+      + 'R$ <input type="number" min="0" step="0.01" value="' + (r.v > 0 ? r.v : 0) + '" oninput="aoMudarRecebimento(' + i + ', this.value)"/>'
+      + (i > 0 ? '<button type="button" class="receb-x" title="Tirar este pagamento" onclick="removerRecebimento(' + i + ')">✕</button>' : '')
+      + '</span></div>';
+  }
+  html += '<div class="conta-l" style="border-bottom:none"><button type="button" class="btn" style="font-size:12px;padding:5px 12px" onclick="adicionarRecebimento()">+ adicionar pagamento</button></div>';
+  box.innerHTML = html;
 }
 function recalcularRecebimentos(){
   var soma = somaRecebimentos(recebimentos);
   var el = document.getElementById('pago'); if(el) el.value = soma > 0 ? (Math.round(soma * 100) / 100).toString() : '0';
   calcularTotais(); atualizarUIPagamento(); atualizarFaixaPedido();
 }
-/* O sinal é um valor só, com a data em que foi recebido */
-function aoMudarSinal(){
-  var v = parseFloat(valorCampo('pago')) || 0, campo = document.getElementById('pago-data');
-  if(v > 0 && campo && !campo.value){ campo.value = diaMesDeISO(hojeISO()); }
-  var d = campo ? isoDeDiaMes(campo.value.replace(/\D/g, '')) : '';
-  recebimentos = v > 0 ? [{ d: d, v: v, f: (recebimentos[0] && recebimentos[0].f) || '' }] : [];
-  calcularTotais();
+function garantirLinhaRecebimento(i){ while(recebimentos.length <= i) recebimentos.push({ d: '', v: 0, f: '' }); }
+function aoMudarRecebimento(i, valor){
+  garantirLinhaRecebimento(i);
+  var v = parseFloat(valor) || 0; recebimentos[i].v = v;
+  if(v > 0 && !recebimentos[i].d){
+    recebimentos[i].d = hojeISO();
+    var campo = document.querySelectorAll('#receb-linhas .conta-in input[type=text]')[i]; if(campo) campo.value = diaMesDeISO(recebimentos[i].d);
+  }
+  recalcularRecebimentos();
 }
-function aoDigitarDataSinal(el){
+function aoDigitarDataReceb(i, el){
   var dg = el.value.replace(/\D/g, '').slice(0, 4);
   el.value = dg.length > 2 ? dg.slice(0, 2) + '/' + dg.slice(2) : dg;
-  if(recebimentos[0]) recebimentos[0].d = isoDeDiaMes(dg);
+  garantirLinhaRecebimento(i); recebimentos[i].d = isoDeDiaMes(dg);
+}
+function adicionarRecebimento(){
+  garantirLinhaRecebimento(0);
+  var r = calcularFaltaPagar();
+  recebimentos.push({ d: hojeISO(), v: r.falta > 0 ? Math.round(r.falta * 100) / 100 : 0, f: '' });
+  renderizarRecebimentos(); recalcularRecebimentos();
+  var campos = document.querySelectorAll('#receb-linhas .conta-in input[type=number]'); var ult = campos[campos.length - 1]; if(ult){ ult.focus(); ult.select(); }
+}
+function removerRecebimento(i){
+  recebimentos.splice(i, 1);
+  renderizarRecebimentos(); recalcularRecebimentos();
 }
 function aplicarModoPago(total){
   return;   // o valor já pago agora é sempre digitado (sinal); não é mais preenchido sozinho
@@ -2872,7 +2927,7 @@ function renderizarHistorico(){
   if(modo === 'data-asc' || modo === 'so-entrega' || modo === 'so-retirada') lista.sort(function(a, b){ return chaveEntrega(a).localeCompare(chaveEntrega(b)); });
   else if(modo === 'data-desc') lista.sort(function(a, b){ return chaveEntrega(b).localeCompare(chaveEntrega(a)); });
   container.innerHTML =
-    '<div class="hist-hdr"><span>Nº</span><span>Cliente</span><span>Data</span><span>Total</span><span>Ações</span></div>'
+    '<div class="hist-hdr"><span>Nº</span><span>Cliente</span><span>Data de entrega</span><span>Total</span><span>Ações</span></div>'
     + lista.map(function(p){ return linhaHistoricoHtml(p, false); }).join('');
 }
 
@@ -2886,7 +2941,7 @@ function renderizarFinalizados(){
   if(!finalizados.length){ container.innerHTML = '<div class="hist-empty">Nenhum pedido encontrado para “' + escapeHTML(termoFin) + '”.</div>'; return; }
   finalizados.sort(function(a, b){ return (b.data || '').localeCompare(a.data || ''); });
   container.innerHTML =
-    '<div class="hist-hdr"><span>Nº</span><span>Cliente</span><span>Data</span><span>Total</span><span>Ações</span></div>'
+    '<div class="hist-hdr"><span>Nº</span><span>Cliente</span><span>Data de entrega</span><span>Total</span><span>Ações</span></div>'
     + finalizados.map(function(p){ return linhaHistoricoHtml(p, true); }).join('');
 }
 
@@ -3038,6 +3093,25 @@ function descreverCartaoNatural(){
 /* =====================================================================
    MONTAGEM DA FOLHA IMPRESSA (via loja + via entregador)
 ===================================================================== */
+function datasSinalTexto(){
+  var ds = recebimentos.filter(function(r){ return r.v > 0 && r.d; }).map(function(r){ return diaMesDeISO(r.d); });
+  return ds.length ? '<br><span style="font-size:8.5px;font-weight:400">(' + ds.join(' + ') + ')</span>' : '';
+}
+function obsPorAssuntoHtml(){
+  var obs = valorCampo('obs').trim(), cart = valorCampo('vai-cartao'), idc = valorCampo('id-cartao'), rem = valorCampo('remetente').trim(), pres = valorCampo('presenteado').trim();
+  var bloco = function(tit, linhas){ return '<div class="obs-bloco"><div class="obs-tit">' + tit + '</div>' + linhas.join('') + '</div>'; };
+  var h = '<span class="obs-t"><b>OBS.:</b></span>';
+  if(cart || idc || rem || pres){
+    var l = [];
+    if(cart) l.push('<div class="obs-l">Com cartão: ' + escapeHTML(cart) + '</div>');
+    if(idc) l.push('<div class="obs-l">Identificado: ' + escapeHTML(idc) + '</div>');
+    if(rem) l.push('<div class="obs-l">Remetente: ' + escapeHTML(rem) + '</div>');
+    if(pres) l.push('<div class="obs-l">Presenteado: ' + escapeHTML(pres) + '</div>');
+    h += bloco('CARTÃO', l);
+  }
+  if(obs) h += bloco('PERSONALIZAÇÕES / OBSERVAÇÕES', ['<div class="obs-l" style="display:block">' + escapeHTML(obs).replace(/\n/g, '<br>') + '</div>']);
+  return h;
+}
 function montarFolhaDaComanda(){
   var subtotal = itensPedido.reduce(function(s, item){ return s + item.q * item.u + totalAdicionaisDoItem(item); }, 0);
   var taxa = parseFloat(valorCampo('taxa')) || 0, desconto = parseFloat(valorCampo('desc')) || 0;
@@ -3079,7 +3153,7 @@ function montarFolhaDaComanda(){
 
   /* Célula de falta pagar */
   var celulaFalta = tudoPago
-    ? '<div class="tudo-pago-box">✓ TUDO PAGO</div>'
+    ? '<div class="tudo-pago-box">PAGO INTEGRALMENTE</div>'
     : '<span style="font-size:9px;font-weight:700;line-height:1.5">FALTA PAGAR<br>' + (formaPagamento ? formaPagamento.toUpperCase() : '_______') + trocoHtml + '</span>';
   var valorFalta = tudoPago ? '' : '<span style="font-size:13px;font-weight:900;color:#c40000">' + formatarValor(faltaPagar) + '</span>';
 
@@ -3100,14 +3174,30 @@ function montarFolhaDaComanda(){
   }
 
   /* Checklist */
-  var itensChecklist = [
-    'Cor das flores confirmada', 'Tipo de flor (Natural / Cetim)', 'Cor da embalagem confirmada',
-    'Vai cartãozinho?', 'Identificação no cartão', 'Nome de quem envia', 'Nome do presenteado',
-    'Adicionais / extras', 'Forma de pagamento', 'Sinal / valor pago', 'Horário de entrega', 'Endereço confirmado'
-  ];
+  var cart = valorCampo('vai-cartao'), idc = valorCampo('id-cartao'), remC = valorCampo('remetente').trim(), presC = valorCampo('presenteado').trim();
+  var floresDet = [], adicDet = [];
+  itensPedido.forEach(function(it){
+    linhasFlores(it, 'tm').forEach(function(l){ if(floresDet.indexOf(l) < 0) floresDet.push(l); });
+    (it.adicionais || []).forEach(function(ad){ adicDet.push(descricaoAdicional(ad)); });
+  });
+  var embDet = itensPedido.map(function(it){ return embalagemTexto(it); }).filter(Boolean).join(' / ');
+  var itensChecklist = [];
+  itensChecklist.push({ t: 'Flores e cor', d: floresDet.join('; ') });
+  itensChecklist.push({ t: 'Embalagem', d: embDet });
+  if(cart === 'Não'){ /* sem cartão: nada a conferir */ }
+  else{
+    itensChecklist.push({ t: 'Cartãozinho', d: cart === 'Sim' ? '' : 'vai cartão?' });
+    if(idc === 'Sim' || remC) itensChecklist.push({ t: 'Identificação no cartão', d: remC ? 'envia: ' + remC : '' });
+    if(presC) itensChecklist.push({ t: 'Nome do presenteado', d: presC });
+  }
+  if(adicDet.length) itensChecklist.push({ t: 'Adicionais / extras', d: adicDet.join('; ') });
+  itensChecklist.push({ t: 'Pagamento', d: tudoPago ? 'pago integralmente' : (formaPagamento ? formaPagamento + ' · cobrar R$ ' + formatarValor(faltaPagar) : 'cobrar R$ ' + formatarValor(faltaPagar)) });
+  itensChecklist.push({ t: 'Horário', d: horarioDestaque().replace('HORÁRIO: ', '') });
+  if(tipoEntrega === 'ENTREGA') itensChecklist.push({ t: 'Endereço confirmado', d: '' });
   var checklistHtml = '<div class="checklist-box">'
     + '<div class="ctit">✓ Checklist do pedido</div>'
-    + itensChecklist.map(function(item){ return '<div class="citem"><span class="cbox"></span>' + item + '</div>'; }).join('')
+    + itensChecklist.map(function(it){ return '<div class="citem"><span class="cbox"></span><span>' + escapeHTML(it.t) + (it.d ? '<br><span class="cdet">' + escapeHTML(it.d) + '</span>' : '') + '</span></div>'; }).join('')
+    + '<div class="cassina">Conferido por: ________ às ___:___</div>'
   + '</div>';
 
   /* Via loja */
@@ -3115,14 +3205,14 @@ function montarFolhaDaComanda(){
     '<div class="via">'
       + '<div class="vh">'
         + '<div class="vh-l">'
-          + 'COMANDA' + (numeroPedido ? ' &nbsp;|&nbsp; Nº <b>' + numeroPedido + '</b>' : '') + '<br>'
+          + 'COMANDA' + (numeroPedido ? ' &nbsp;|&nbsp; Nº <b style="font-size:22px;vertical-align:-2px">' + numeroPedido + '</b>' : '') + '<br>'
           + 'CLIENTE: <b>' + (valorCampo('cnome') || '') + '</b>'
           + (valorCampo('ctel') ? ' &nbsp; ' + valorCampo('ctel') : '')
         + '</div>'
-        + '<div class="vh-r">'
-          + '<div class="vh-i">DATA: ' + dataTexto + '</div>'
-          + '<div class="vh-i">HORÁRIO: ' + horario + '</div>'
-          + '<div class="vh-i">TIPO: <b>' + tipoEntrega + '</b></div>'
+        + '<div class="vh-r vh-destaque">'
+          + '<div class="vh-dia">' + tipoEntrega + (diaSemana ? ' — ' + escapeHTML(String(diaSemana).toUpperCase()) : '') + '</div>'
+          + '<div class="vh-data">' + (valorCampo('dped') ? formatarDataBR(valorCampo('dped')) : '__/__/____') + '</div>'
+          + '<div class="vh-hora">' + horarioDestaque() + '</div>'
         + '</div>'
       + '</div>'
       + '<div style="display:flex;gap:0">'
@@ -3131,18 +3221,16 @@ function montarFolhaDaComanda(){
             + '<tr><th style="width:55%">Produtos</th><th style="width:25%">Cor / Tipo</th><th style="width:20%">Valor</th></tr>'
             + linhasHtml
             + '<tr>'
-              + '<td rowspan="4" style="vertical-align:top;padding-top:4px;font-size:10px">'
-                + '<span class="obs-t"><b>OBS.:</b> ' + (valorCampo('obs') || '') + '</span>'
-                + (valorCampo('vai-cartao') ? '<div class="obs-l">Cartão: ' + valorCampo('vai-cartao') + '</div>' : '')
-                + (valorCampo('id-cartao') ? '<div class="obs-l">Identificar: ' + valorCampo('id-cartao') + '</div>' : '')
-                + (valorCampo('remetente') ? '<div class="obs-l">Envia: ' + valorCampo('remetente') + '</div>' : '')
-                + (valorCampo('presenteado') ? '<div class="obs-l">Presenteado: ' + valorCampo('presenteado') + '</div>' : '')
+              + '<td rowspan="6" style="vertical-align:top;padding-top:4px;font-size:10px">'
+                + obsPorAssuntoHtml()
               + '</td>'
-              + '<td class="lbl">Desconto</td>'
-              + '<td class="vr">' + (desconto > 0 ? '- ' + formatarValor(desconto) : '&nbsp;') + '</td>'
+              + '<td class="lbl">Produtos</td>'
+              + '<td class="vr">' + formatarValor(subtotal) + '</td>'
             + '</tr>'
+            + '<tr><td class="lbl">Desconto</td><td class="vr">' + (desconto > 0 ? '- ' + formatarValor(desconto) : '&nbsp;') + '</td></tr>'
             + '<tr><td class="lbl">' + (tipoEntrega === 'RETIRADA' ? 'Retirada' : 'Entrega') + '</td><td class="vr">' + (tipoEntrega === 'RETIRADA' ? '&nbsp;' : (taxa > 0 ? formatarValor(taxa) : '&nbsp;')) + '</td></tr>'
             + '<tr><td class="tlbl">TOTAL</td><td class="tvr">' + formatarValor(total) + '</td></tr>'
+            + '<tr><td class="lbl">Já pago' + datasSinalTexto() + '</td><td class="vr">' + (sinalPago > 0 ? formatarValor(sinalPago) : '&nbsp;') + '</td></tr>'
             + '<tr><td style="vertical-align:top;padding-top:3px">' + celulaFalta + '</td><td class="vr" style="vertical-align:top;padding-top:3px">' + valorFalta + '</td></tr>'
           + '</table>'
           + fotosHtml
@@ -3158,7 +3246,6 @@ function montarFolhaDaComanda(){
     controleSaidaHtml =
       '<div class="via controle-saida" style="margin-top:6px;padding:8px 12px;font-family:Arial,Helvetica,sans-serif">'
         + '<div style="font-size:11px;font-weight:900;text-transform:uppercase;border-bottom:1.5px solid #000;padding-bottom:3px;margin-bottom:6px;letter-spacing:.05em">🏷 CONTROLE DE SAÍDA</div>'
-        + '<span style="font-size:11px;font-weight:700">PEDIDO Nº: <b style="font-size:13px">' + numeroPedido + '</b></span><br>'
         + '<span style="font-size:11px;font-weight:700">RECEBE: <span style="border-bottom:1px solid #000;display:inline-block;min-width:160px;font-size:12px">' + (valorCampo('e-recebe') || '') + '</span></span><br>'
         + (tudoPago
           ? '<span style="font-size:13px;font-weight:900;background:#000;color:#fff;padding:2px 8px;display:inline-block">✓ TUDO PAGO</span><br>'
@@ -3271,7 +3358,7 @@ function montarFolhaDaComanda(){
       + '<hr class="tm-sep">'
       + '<div><b>RECEBE:</b> ' + T(valorCampo('e-recebe')) + '</div>'
       + (valorCampo('e-wpp') ? '<div><b>FONE:</b> ' + T(valorCampo('e-wpp')) + '</div>' : '')
-      + '<div class="tm-p">⚠ Não mandar mensagem nem ligar para o cliente, só em caso de extrema necessidade</div>'
+      + '<div class="tm-p" style="border:3px double #000;padding:3px 4px;margin:3px 0;text-align:center;font-weight:900;text-transform:uppercase">⚠ Não mandar mensagem nem ligar para o cliente, só em caso de extrema necessidade</div>'
       + '<div style="margin-top:3px"><b>END.:</b> ' + T(enderecoCompleto()) + '</div>'
       + (valorCampo('e-bairro') ? '<div><b>BAIRRO:</b> ' + T(valorCampo('e-bairro')) + '</div>' : '')
       + (valorCampo('e-comp') ? '<div><b>COMPL.:</b> ' + T(valorCampo('e-comp')) + '</div>' : '')
@@ -3447,7 +3534,7 @@ function fecharSugestaoCliente(){ esconderSugestoesClientes(); }
    (lá você ajusta os dados finais e lança no histórico do cliente).
    Aqui só: registra a venda na Precificação (uma vez) e avisa.
 ===================================================================== */
-var URL_APP_CLIENTES = 'https://confeitos-manu.github.io/Clientes/';
+var URL_APP_CLIENTES = 'https://clientes-confeitos.vercel.app/';
 function mostrarAviso(texto, tipo){
   var el = document.getElementById('aviso-flutuante');
   if(!el){
