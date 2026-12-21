@@ -579,6 +579,16 @@ body.imp-termica{background:#fff!important;margin:0!important;padding:0!importan
   .mets{grid-template-columns:1fr 1fr}
   .hist-hdr,.hist-row{grid-template-columns:40px 1fr 80px auto}
 }
+/* ---------- TELA DE LOGIN ---------- */
+.login-tela{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:5000;padding:20px}
+.login-tela.on{display:flex}
+.login-caixa{background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:0 10px 40px rgba(58,43,37,.12);padding:28px 26px;width:100%;max-width:360px;text-align:center}
+.login-caixa h1{font-size:19px;color:var(--rose-dark);margin:6px 0 4px}
+.login-caixa p{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.login-caixa label{display:block;text-align:left;font-size:11px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.login-caixa input{margin-bottom:12px;font-size:15px;padding:10px 12px}
+.login-caixa .btn{width:100%;padding:11px;font-size:14px}
+.login-erro{display:none;background:var(--red-soft);color:var(--red);border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:10px}
 </style>
 
 <script>
@@ -590,17 +600,52 @@ body.imp-termica{background:#fff!important;margin:0!important;padding:0!importan
 var SUPABASE_URL = 'https://jhjchfesrxnpbabhylxs.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_cz83j5R_8j0yUaWFhFVMuw_m_QqfCoi';
 var FIREBASE_URL = 'https://firestore.googleapis.com/v1/projects/confeitos-clientes/databases/(default)/documents';
-var FIREBASE_KEY = 'AIzaSyBbZqLD7Ht6J-48LavV_IO9rKsIieJczlU';
+var FIREBASE_KEY = 'AIzaSyBbZqLD7Ht6J-48lavV_IO9rKsIieJczlU';
 
-async function supabaseFetch(caminho, opcoes){
-  var res = await fetch(SUPABASE_URL + caminho, Object.assign({
-    headers:{
-      'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=representation'
-    }
-  }, opcoes || {}));
+/* --- LOGIN (Supabase Auth): a senha é conferida pelo Supabase, não fica no código --- */
+var SESSAO_KEY = 'comanda_sessao_v1';
+function lerSessao(){ try{ return JSON.parse(localStorage.getItem(SESSAO_KEY) || 'null'); }catch(e){ return null; } }
+function gravarSessao(d){
+  var s = { access_token: d.access_token, refresh_token: d.refresh_token, expira: Date.now() + ((d.expires_in || 3600) - 60) * 1000, email: (d.user && d.user.email) || '' };
+  try{ localStorage.setItem(SESSAO_KEY, JSON.stringify(s)); }catch(e){}
+  return s;
+}
+function apagarSessao(){ try{ localStorage.removeItem(SESSAO_KEY); }catch(e){} }
+async function entrarSupabase(email, senha){
+  var r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: senha }) });
+  var d = {}; try{ d = await r.json(); }catch(e){}
+  if(!r.ok){ var err = new Error(d.error_description || d.msg || d.error || ('erro ' + r.status)); err.codigo = d.error_code || d.error || ''; throw err; }
+  return gravarSessao(d);
+}
+var _renovando = null;
+async function renovarSessao(){
+  var s = lerSessao(); if(!s || !s.refresh_token) return null;
+  if(_renovando) return _renovando;
+  _renovando = (async function(){
+    try{
+      var r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+      if(!r.ok){
+        if(r.status === 400 || r.status === 401){ apagarSessao(); if(typeof mostrarTelaLogin === 'function') mostrarTelaLogin('Seu acesso expirou. Entre de novo.'); }
+        return null;
+      }
+      return gravarSessao(await r.json());
+    }catch(e){ return null; }       // sem internet: tenta de novo depois, sem deslogar
+    finally{ _renovando = null; }
+  })();
+  return _renovando;
+}
+async function tokenValido(){
+  var s = lerSessao(); if(!s) return null;
+  if(Date.now() < s.expira) return s.access_token;
+  var n = await renovarSessao(); return n ? n.access_token : null;
+}
+async function supabaseFetch(caminho, opcoes, _jaTentou){
+  var tk = await tokenValido();
+  var o = Object.assign({}, opcoes || {});
+  o.headers = Object.assign({ 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, (opcoes && opcoes.headers) || {});
+  o.headers['Authorization'] = 'Bearer ' + (tk || SUPABASE_KEY);
+  var res = await fetch(SUPABASE_URL + caminho, o);
+  if(res.status === 401 && tk && !_jaTentou){ var n = await renovarSessao(); if(n) return supabaseFetch(caminho, opcoes, true); }
   if(!res.ok){ var erro = await res.text(); console.error('Supabase erro:', erro); return null; }
   var tipo = res.headers.get('content-type') || '';
   if(tipo.includes('application/json')) return await res.json();
@@ -658,6 +703,19 @@ async function obterProximoNumeroDaNuvem(){
 </script>
 </head>
 <body>
+<div id="login-tela" class="login-tela">
+  <div class="login-caixa">
+    <div style="font-size:34px">🌸</div>
+    <h1>Comanda · Confeitos da Manu</h1>
+    <p id="login-msg">Entre com o e-mail e a senha da Comanda</p>
+    <label for="login-email">E-mail</label>
+    <input id="login-email" type="email" autocomplete="username" placeholder="email@exemplo.com" onkeydown="if(event.key==='Enter')document.getElementById('login-senha').focus()"/>
+    <label for="login-senha">Senha</label>
+    <input id="login-senha" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerLogin()"/>
+    <button class="btn btnp" id="btn-login" onclick="fazerLogin()">Entrar</button>
+    <div class="login-erro" id="login-erro"></div>
+  </div>
+</div>
 <datalist id="ad-sugestoes"></datalist>
 <datalist id="enfeites-sug"><option value="borboleta"><option value="laço"><option value="pérola"><option value="glitter"><option value="topper"><option value="tag"></datalist>
 <datalist id="flores-sug"><option value="rosa"><option value="girassol"><option value="margarida"><option value="tulipa"><option value="gérbera"><option value="lírio"><option value="orquídea"><option value="borboleta"><option value="mini rosa"></datalist>
@@ -676,7 +734,8 @@ async function obterProximoNumeroDaNuvem(){
   <button class="ntab so-dono" onclick="irParaAba('hoje')">📊 Hoje</button>
   <button class="ntab so-dono" onclick="window.open(URL_APP_CLIENTES+'#conferir','_blank')" title="Abre o app de Clientes (aba Conferir)">🌿 Clientes (<span id="clientes-contador-nav">0</span>) ↗</button>
   <button class="ntab" id="bt-modo" onclick="alternarModoDono()" title="Modo dono (PIN)">🔒</button>
-  <span class="versao-app" title="Versão desta comanda">v09.14-p</span>
+  <button class="ntab so-dono" onclick="sairDaComanda()" title="Sair da conta neste aparelho" style="flex:0 0 auto;min-width:0;padding:4px 10px">Sair</button>
+  <span class="versao-app" title="Versão desta comanda">v09.15-login</span>
 </div>
 
 <!-- FAIXA DO PEDIDO: número bem visível + resumo ao vivo (etapas 1 a 5) -->
@@ -2498,7 +2557,7 @@ function atualizarTelasDosPedidos(){ salvarHistoricoLocal(); renderizarHistorico
 
 var sincronizandoAgora = false;
 async function sincronizarComNuvem(){
-  if(sincronizandoAgora || (typeof document !== 'undefined' && document.hidden)) return;
+  if(sincronizandoAgora || !lerSessao() || (typeof document !== 'undefined' && document.hidden)) return;
   sincronizandoAgora = true;
   try{
     var linhas = await carregarPedidosDaNuvem();
@@ -3655,7 +3714,7 @@ atualizarContadorConferir();
 atualizarSugestoesAdicionais();
 setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a cada minuto
 
-(async function inicializarApp(){
+async function inicializarApp(){
   document.getElementById('hist-lista').innerHTML = '<div class="hist-empty">⏳ Carregando...</div>';
 
   try{
@@ -3709,7 +3768,50 @@ setInterval(renderizarHistorico, 60000); // recalcula a urgência por horário a
       if(cacheLocal2) catalogo = JSON.parse(cacheLocal2);
     }catch(e2){}
   }
-})();
+}
+
+/* ---- Tela de login ---- */
+var appJaIniciado = false;
+function mostrarTelaLogin(msg){
+  var t = document.getElementById('login-tela'); if(!t) return;
+  t.classList.add('on');
+  var m = document.getElementById('login-msg'); if(m) m.textContent = msg || 'Entre com o e-mail e a senha da Comanda';
+  setTimeout(function(){ var e = document.getElementById(valorCampo('login-email') ? 'login-senha' : 'login-email'); if(e) e.focus(); }, 50);
+}
+function esconderTelaLogin(){ var t = document.getElementById('login-tela'); if(t) t.classList.remove('on'); }
+function abrirAppDepoisDoLogin(){
+  esconderTelaLogin();
+  if(appJaIniciado){ sincronizarComNuvem(); return; }
+  appJaIniciado = true;
+  inicializarApp();
+}
+async function fazerLogin(){
+  var email = valorCampo('login-email').trim(), senha = valorCampo('login-senha');
+  var erro = document.getElementById('login-erro'), btn = document.getElementById('btn-login');
+  erro.style.display = 'none';
+  if(!email || !senha){ erro.textContent = 'Preencha o e-mail e a senha.'; erro.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Entrando...';
+  try{
+    await entrarSupabase(email, senha);
+    document.getElementById('login-senha').value = '';
+    abrirAppDepoisDoLogin();
+  }catch(e){
+    var t = String(e.codigo || e.message || '');
+    erro.textContent = /invalid|credentials/i.test(t) ? 'E-mail ou senha incorretos.'
+      : /not.?confirmed/i.test(t) ? 'Este e-mail ainda não foi confirmado no Supabase.'
+      : /fetch|network/i.test(t) ? 'Sem internet. Confira a conexão.'
+      : 'Não deu para entrar (' + t + ')';
+    erro.style.display = 'block';
+    document.getElementById('login-senha').focus();
+  }finally{ btn.disabled = false; btn.textContent = 'Entrar'; }
+}
+function sairDaComanda(){
+  if(!confirm('Sair da Comanda neste aparelho? Para entrar de novo vai precisar do e-mail e da senha.')) return;
+  var s = lerSessao();
+  if(s) fetch(SUPABASE_URL + '/auth/v1/logout', { method: 'POST', headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + s.access_token } }).catch(function(){});
+  apagarSessao(); location.reload();
+}
+if(lerSessao()) abrirAppDepoisDoLogin(); else mostrarTelaLogin();
 try{ renderizarRecebimentos(); }catch(e){}
 aplicarModo();
 </script>
